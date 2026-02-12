@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top 10 Organic Soybean Farms by State</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f0f2f5; }
+
+  .header {
+    background: linear-gradient(135deg, #1a5e1f 0%, #2d8a33 50%, #4aa84f 100%);
+    color: white; padding: 20px 30px; display: flex; align-items: center; gap: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .header h1 { font-size: 22px; font-weight: 600; }
+  .header p { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+
+  .main { display: flex; height: calc(100vh - 80px); }
+
+  .sidebar {
+    width: 360px; min-width: 360px; background: white; overflow-y: auto;
+    border-right: 1px solid #ddd; display: flex; flex-direction: column;
+  }
+
+  .filters {
+    padding: 14px 16px; border-bottom: 1px solid #e5e7eb;
+    background: #fafbfc; display: flex; flex-direction: column; gap: 10px;
+  }
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 6px 14px; border-radius: 20px; border: 1.5px solid #d1d5db;
+    background: white; cursor: pointer; font-size: 12px; font-weight: 500;
+    color: #374151; transition: all 0.15s;
+  }
+  .filter-btn:hover { border-color: #2d8a33; color: #2d8a33; }
+  .filter-btn.active { background: #2d8a33; color: white; border-color: #2d8a33; }
+
+  .farm-list { flex: 1; overflow-y: auto; }
+
+  .state-group { border-bottom: 1px solid #e5e7eb; }
+  .state-header {
+    padding: 10px 16px; font-weight: 700; font-size: 13px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    background: #f3f4f6; color: #1f2937; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 2;
+  }
+  .state-header .count {
+    background: #e5e7eb; padding: 2px 8px; border-radius: 10px;
+    font-size: 11px; font-weight: 600;
+  }
+
+  .farm-card {
+    padding: 12px 16px; border-bottom: 1px solid #f0f0f0;
+    cursor: pointer; transition: background 0.12s;
+  }
+  .farm-card:hover { background: #f0fdf4; }
+  .farm-card.active { background: #dcfce7; border-left: 3px solid #2d8a33; }
+  .farm-card .name { font-weight: 600; font-size: 13px; color: #111827; margin-bottom: 3px; }
+  .farm-card .detail { font-size: 11.5px; color: #6b7280; line-height: 1.5; }
+  .farm-card .badges { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .badge {
+    padding: 2px 8px; border-radius: 4px; font-size: 10.5px; font-weight: 600;
+  }
+  .badge-acres { background: #dbeafe; color: #1d4ed8; }
+  .badge-rm { background: #fef3c7; color: #92400e; }
+  .badge-dairy { background: #fce7f3; color: #9d174d; }
+
+  #map { flex: 1; z-index: 1; }
+
+  .legend {
+    position: absolute; bottom: 30px; right: 10px; z-index: 1000;
+    background: white; padding: 14px 18px; border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15); font-size: 12px;
+  }
+  .legend h4 { margin-bottom: 8px; font-size: 13px; color: #1f2937; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .legend-dot {
+    width: 14px; height: 14px; border-radius: 50%; border: 2px solid white;
+    box-shadow: 0 0 3px rgba(0,0,0,0.3);
+  }
+
+  .leaflet-popup-content-wrapper { border-radius: 10px; }
+  .popup-content { min-width: 220px; }
+  .popup-content h3 { font-size: 14px; margin-bottom: 6px; color: #1a5e1f; }
+  .popup-content table { width: 100%; font-size: 12px; border-collapse: collapse; }
+  .popup-content td { padding: 3px 0; vertical-align: top; }
+  .popup-content td:first-child { font-weight: 600; color: #6b7280; width: 100px; }
+
+  .summary-bar {
+    padding: 10px 16px; background: #f9fafb; border-bottom: 1px solid #e5e7eb;
+    font-size: 12px; color: #6b7280; display: flex; justify-content: space-between;
+  }
+  .summary-bar strong { color: #111827; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Top 10 Organic Soybean Farms by State</h1>
+    <p>High Oleic Dairy Feed Prospects &mdash; Source: USDA Organic Integrity Database, Feb 2026</p>
+  </div>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="filters">
+      <div class="filter-row" id="stateFilters">
+        <button class="filter-btn active" data-state="all">All States</button>
+        <button class="filter-btn" data-state="Iowa">Iowa</button>
+        <button class="filter-btn" data-state="Illinois">Illinois</button>
+        <button class="filter-btn" data-state="Indiana">Indiana</button>
+        <button class="filter-btn" data-state="Missouri">Missouri</button>
+      </div>
+      <div class="filter-row">
+        <button class="filter-btn" id="dairyFilter" data-filter="dairy">Dairy Only</button>
+        <button class="filter-btn" id="acresFilter" data-filter="acres2000">2,000+ Acres</button>
+      </div>
+    </div>
+    <div class="summary-bar" id="summaryBar">
+      <span>Showing <strong id="farmCount">40</strong> farms</span>
+      <span>Total: <strong id="totalAcres">0</strong> certified acres</span>
+    </div>
+    <div class="farm-list" id="farmList"></div>
+  </div>
+  <div id="map"></div>
+</div>
+
+<script>
+const farms = [
+  // IOWA
+  {state:"Iowa",rank:1,name:"Clear Creek Acres",contact:"Jack Fehr",city:"West Bend",county:"Palo Alto County",acres:18746,dairy:false,phone:"712-358-0097",email:"jack.clearcreekacres@gmail.com",rm:"2.0 – 2.5",lat:42.9583,lng:-94.4388},
+  {state:"Iowa",rank:2,name:"Wirtz Brothers",contact:"Garrett Wirtz",city:"Whittemore",county:"Palo Alto County",acres:5717,dairy:false,phone:"515-320-4541",email:"garrett.wirtz@gmail.com",rm:"2.0 – 2.5",lat:43.0622,lng:-94.4227},
+  {state:"Iowa",rank:3,name:"KWC Farms",contact:"Darin Banwart",city:"West Bend",county:"Kossuth County",acres:3355,dairy:false,phone:"515-320-2204",email:"banwart7@gmail.com",rm:"2.0 – 2.5",lat:42.9583,lng:-94.4488},
+  {state:"Iowa",rank:4,name:"Kollasch Land and Livestock",contact:"Matt Kollasch",city:"Whittemore",county:"Palo Alto County",acres:2994,dairy:false,phone:"515-320-0245",email:"kollaschll@gmail.com",rm:"2.0 – 2.5",lat:43.0622,lng:-94.4327},
+  {state:"Iowa",rank:5,name:"Specialty Grain Producers, LLC",contact:"Steve Merfeld",city:"Nashua",county:"Floyd County",acres:2761,dairy:false,phone:"",email:"",rm:"2.0 – 2.5",lat:42.9530,lng:-92.5366},
+  {state:"Iowa",rank:6,name:"Bowden Farms, LLC",contact:"Keith Bowden",city:"Williams",county:"Hamilton County",acres:2342,dairy:false,phone:"",email:"",rm:"2.5 – 3.0",lat:42.4886,lng:-93.5447},
+  {state:"Iowa",rank:7,name:"MJF Farms",contact:"Jordan Knobloch",city:"West Bend",county:"Kossuth County",acres:2291,dairy:false,phone:"",email:"",rm:"2.0 – 2.5",lat:42.9583,lng:-94.4588},
+  {state:"Iowa",rank:8,name:"Countryside Farm L.L.C.",contact:"Michael Fehr",city:"West Bend",county:"Kossuth County",acres:2233,dairy:false,phone:"515-887-4838",email:"countrysidefarm20@yahoo.com",rm:"2.0 – 2.5",lat:42.9583,lng:-94.4288},
+  {state:"Iowa",rank:9,name:"Myer Farms",contact:"Duane Myer",city:"Curlew",county:"Palo Alto County",acres:2104,dairy:false,phone:"712-358-0156",email:"duanemyer@ncn.net",rm:"2.0 – 2.5",lat:42.9747,lng:-94.7869},
+  {state:"Iowa",rank:10,name:"Shriver Farms, LLC",contact:"Scott Shriver",city:"Jefferson",county:"Greene County",acres:2091,dairy:false,phone:"515-370-0036",email:"shriverfarms@gmail.com",rm:"2.5 – 3.0",lat:42.0153,lng:-94.3775},
+  // ILLINOIS
+  {state:"Illinois",rank:1,name:"Legacy Organic Acres, LLC",contact:"Tom Fernandes",city:"Poplar Grove",county:"Boone County",acres:7109,dairy:false,phone:"",email:"",rm:"2.3 – 3.3",lat:42.3683,lng:-88.8223},
+  {state:"Illinois",rank:2,name:"GREEN JOBS ORGANICS LLC",contact:"James McCune",city:"Ottawa",county:"LaSalle County",acres:4679,dairy:false,phone:"",email:"kenn@peakagsolutions.com",rm:"2.5 – 3.3",lat:41.3456,lng:-88.8426},
+  {state:"Illinois",rank:3,name:"Willrett Natural Farm LLC",contact:"Jacob Willrett",city:"Malta",county:"DeKalb County",acres:4352,dairy:false,phone:"(815) 762-8266",email:"jwillrett.wnf@gmail.com",rm:"2.3 – 3.3",lat:41.9297,lng:-88.8626},
+  {state:"Illinois",rank:4,name:"Janie's Farm Organics",contact:"Ross Wilken",city:"Danforth",county:"Iroquois County",acres:3198,dairy:false,phone:"815-471-2310",email:"ross@janiesfarm.com",rm:"2.8 – 3.6",lat:40.8206,lng:-87.9778},
+  {state:"Illinois",rank:5,name:"Butler Family Farms, Inc.",contact:"Aaron Butler",city:"Malta",county:"DeKalb County",acres:2963,dairy:false,phone:"(815) 751-0006",email:"aaronbutler478@gmail.com",rm:"2.3 – 3.3",lat:41.9297,lng:-88.8726},
+  {state:"Illinois",rank:6,name:"WALNUT CREEK ORGANICS LLC",contact:"Pete Wettstein",city:"Eureka",county:"Woodford County",acres:2559,dairy:false,phone:"",email:"walnutcreekorganics@gmail.com",rm:"3.1 – 4.1",lat:40.7214,lng:-89.2726},
+  {state:"Illinois",rank:7,name:"Anderson Family Farm",contact:"Jeffrey Anderson",city:"Malta",county:"Kane County",acres:2481,dairy:false,phone:"(815) 751-1463",email:"jeffandersonorganics@gmail.com",rm:"2.3 – 3.3",lat:41.9297,lng:-88.8526},
+  {state:"Illinois",rank:8,name:"GOLDMINE FARMS LLC",contact:"Luke Epley",city:"Pana",county:"Christian County",acres:2385,dairy:false,phone:"",email:"epley10@hotmail.com",rm:"3.1 – 4.1",lat:39.3889,lng:-89.0801},
+  {state:"Illinois",rank:9,name:"Clarkson Farm",contact:"Lynn Clarkson",city:"Cerro Gordo",county:"Piatt County",acres:2183,dairy:false,phone:"303-875-1555",email:"",rm:"3.1 – 4.1",lat:39.8878,lng:-88.7282},
+  {state:"Illinois",rank:10,name:"Garrison & James Govig",contact:"Garrison & James Govig",city:"Malta",county:"DeKalb County",acres:2167,dairy:false,phone:"(815) 751-2757",email:"ggovig55@gmail.com",rm:"2.3 – 3.3",lat:41.9297,lng:-88.8826},
+  // INDIANA
+  {state:"Indiana",rank:1,name:"SACRED GROUND",contact:"Rick Clark",city:"Williamsport",county:"Warren County",acres:2955,dairy:false,phone:"",email:"jennwhaley56@gmail.com",rm:"3.0 – 3.5",lat:40.2812,lng:-87.2942},
+  {state:"Indiana",rank:2,name:"JASON FEDERER",contact:"Jason Federer",city:"Wolcott",county:"White County",acres:2692,dairy:false,phone:"",email:"matt@livingprairiefarms.com",rm:"2.5 – 3.5",lat:40.7584,lng:-87.0372},
+  {state:"Indiana",rank:3,name:"DESUTTER FARMS Inc",contact:"Jennifer Whaley",city:"Attica",county:"Fountain County",acres:2310,dairy:false,phone:"",email:"jennwhaley56@gmail.com",rm:"3.0 – 3.5",lat:40.2942,lng:-87.2489},
+  {state:"Indiana",rank:4,name:"Hoffman Family Farms, Inc.",contact:"Todd Hoffman",city:"Silver Lake",county:"Kosciusko County",acres:2280,dairy:false,phone:"574-268-7189",email:"hoffmanfamilyfarms@gmail.com",rm:"2.5 – 3.0",lat:41.0720,lng:-85.8641},
+  {state:"Indiana",rank:5,name:"RICHARD SMITH FARMS Inc",contact:"Josh Miller",city:"Anderson",county:"Madison County",acres:2024,dairy:false,phone:"",email:"millerjr82@gmail.com",rm:"3.0 – 3.5",lat:40.1053,lng:-85.6803},
+  {state:"Indiana",rank:6,name:"JaRo Farms",contact:"Jake Frederick",city:"Crawfordsville",county:"Montgomery County",acres:1820,dairy:false,phone:"(765) 230-6278",email:"jaro.farms@yahoo.com",rm:"3.0 – 3.5",lat:40.0412,lng:-86.8745},
+  {state:"Indiana",rank:7,name:"IMS Dairy",contact:"Irvin Martin",city:"Nappanee",county:"Elkhart County",acres:1737,dairy:true,phone:"574-596-5618",email:"imsdairy9600@gmail.com",rm:"2.5 – 3.0",lat:41.4420,lng:-85.9997},
+  {state:"Indiana",rank:8,name:"McGuire Farms",contact:"Jeff McGuire",city:"Boonville",county:"Warrick County",acres:1488,dairy:false,phone:"812-568-6496",email:"",rm:"3.5 – 4.5",lat:38.0492,lng:-87.2742},
+  {state:"Indiana",rank:9,name:"KLEMP ORGANIC LLC",contact:"Andy Klemp",city:"Valparaiso",county:"Jasper County",acres:1465,dairy:false,phone:"",email:"andy@klemporganic.com",rm:"2.5 – 3.5",lat:41.4731,lng:-87.0611},
+  {state:"Indiana",rank:10,name:"CHARLES T FORD",contact:"Chuck Ford",city:"Thorntown",county:"Boone County",acres:1315,dairy:false,phone:"",email:"fordfarm@hotmail.com",rm:"3.0 – 3.5",lat:40.1292,lng:-86.6114},
+  // MISSOURI
+  {state:"Missouri",rank:1,name:"Lakeview Farms",contact:"Verlin Shrock, James Shrock",city:"Middletown",county:"Montgomery County",acres:2767,dairy:false,phone:"573-549-2231",email:"lakeviewfarms@upwardprint.com",rm:"3.5 – 4.5",lat:39.0950,lng:-91.4475},
+  {state:"Missouri",rank:2,name:"KINGSLEY BROTHERS LLC",contact:"Kiman Kingsley",city:"Miller",county:"Lawrence County",acres:2733,dairy:false,phone:"",email:"kk4north@millertel.net",rm:"4.0 – 5.0",lat:36.9317,lng:-93.8483},
+  {state:"Missouri",rank:3,name:"Wilson Feedlot, Inc.",contact:"Warren Wilson",city:"Thompson",county:"Audrain County",acres:1473,dairy:false,phone:"573-473-5930",email:"wilsonfeedlot@hughes.net",rm:"3.5 – 4.5",lat:39.1872,lng:-91.7928},
+  {state:"Missouri",rank:4,name:"Hayes Organic Farm",contact:"Robert Michael Hayes",city:"Holliday",county:"Monroe County",acres:1340,dairy:false,phone:"660-676-4454",email:"rhayes19534u@yahoo.com",rm:"3.5 – 4.0",lat:39.5014,lng:-92.1267},
+  {state:"Missouri",rank:5,name:"Daniel Shuler",contact:"Daniel Shuler",city:"Trenton",county:"Grundy County",acres:1246,dairy:false,phone:"(660) 654-1701",email:"dshuler01@hotmail.com",rm:"3.0 – 4.0",lat:40.0789,lng:-93.6166},
+  {state:"Missouri",rank:6,name:"Central Valley Farms LLC",contact:"David Idlewine",city:"Versailles",county:"Morgan County",acres:1229,dairy:false,phone:"573-355-0740",email:"idlewined@gmail.com",rm:"3.5 – 4.5",lat:38.4314,lng:-92.8410},
+  {state:"Missouri",rank:7,name:"Pleasant Valley Organics",contact:"Adam Bissell, Sara Bissell",city:"Saint Louis",county:"St. Louis area",acres:984,dairy:false,phone:"989-620-0597",email:"bisselltrucking@hotmail.com",rm:"3.5 – 4.5",lat:38.6270,lng:-90.1994},
+  {state:"Missouri",rank:8,name:"EUGENE JURGENSMEYER",contact:"Eugene Jurgensmeyer",city:"Montrose",county:"Henry County",acres:886,dairy:false,phone:"",email:"",rm:"3.5 – 4.5",lat:38.3131,lng:-93.9094},
+  {state:"Missouri",rank:9,name:"M. B. Dairy",contact:"Matthew Beery",city:"Jamesport",county:"Grundy County",acres:668,dairy:false,phone:"660-684-6930",email:"",rm:"3.0 – 4.0",lat:39.9767,lng:-93.8047},
+  {state:"Missouri",rank:10,name:"Curvin Nolt and Nolan Nolt",contact:"Curvin Nolt",city:"Hurdland",county:"Knox County",acres:665,dairy:true,phone:"(660) 397-4011",email:"",rm:"3.0 – 4.0",lat:40.1536,lng:-92.3003}
+];
+
+const stateColors = {
+  Iowa: "#2563eb",
+  Illinois: "#dc2626",
+  Indiana: "#059669",
+  Missouri: "#d97706"
+};
+
+const map = L.map('map').setView([40.5, -89.5], 6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors',
+  maxZoom: 18
+}).addTo(map);
+
+// Legend
+const legend = L.control({position: 'bottomright'});
+legend.onAdd = function() {
+  const div = L.DomUtil.create('div', 'legend');
+  div.innerHTML = '<h4>States</h4>' +
+    Object.entries(stateColors).map(([s,c]) =>
+      `<div class="legend-item"><div class="legend-dot" style="background:${c}"></div>${s}</div>`
+    ).join('') +
+    '<div style="margin-top:8px;border-top:1px solid #e5e7eb;padding-top:8px">' +
+    '<div class="legend-item"><div class="legend-dot" style="background:#ec4899;width:10px;height:10px"></div>Dairy Operation</div></div>';
+  return div;
+};
+legend.addTo(map);
+
+let markers = [];
+let activeFilters = { state: 'all', dairy: false, acres2000: false };
+
+function createIcon(state, dairy, acres) {
+  const color = stateColors[state];
+  const size = Math.max(10, Math.min(30, 8 + Math.sqrt(acres) * 0.15));
+  const border = dairy ? '#ec4899' : 'white';
+  const bw = dairy ? 3 : 2;
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:${bw}px solid ${border};box-shadow:0 1px 4px rgba(0,0,0,0.3);opacity:0.88"></div>`,
+    iconSize: [size, size],
+    iconAnchor: [size/2, size/2]
+  });
+}
+
+function renderMarkers(filtered) {
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+  filtered.forEach(f => {
+    const icon = createIcon(f.state, f.dairy, f.acres);
+    const m = L.marker([f.lat, f.lng], {icon}).addTo(map);
+    m.bindPopup(`<div class="popup-content">
+      <h3>#${f.rank} ${f.name}</h3>
+      <table>
+        <tr><td>State</td><td>${f.state}</td></tr>
+        <tr><td>City</td><td>${f.city}</td></tr>
+        <tr><td>County</td><td>${f.county}</td></tr>
+        <tr><td>Cert. Acres</td><td>${f.acres.toLocaleString()}</td></tr>
+        <tr><td>RM Range</td><td><strong>${f.rm}</strong></td></tr>
+        <tr><td>Contact</td><td>${f.contact}</td></tr>
+        ${f.dairy ? '<tr><td>Dairy</td><td>Yes</td></tr>' : ''}
+        ${f.phone ? `<tr><td>Phone</td><td>${f.phone}</td></tr>` : ''}
+      </table></div>`, {maxWidth: 280});
+    m.farmData = f;
+    markers.push(m);
+  });
+  if (filtered.length > 0) {
+    const bounds = L.latLngBounds(filtered.map(f => [f.lat, f.lng]));
+    map.fitBounds(bounds, {padding: [50,50]});
+  }
+}
+
+function renderList(filtered) {
+  const list = document.getElementById('farmList');
+  const states = [...new Set(filtered.map(f => f.state))];
+  list.innerHTML = states.map(st => {
+    const sf = filtered.filter(f => f.state === st);
+    return `<div class="state-group">
+      <div class="state-header" style="border-left:4px solid ${stateColors[st]}">${st}<span class="count">${sf.length}</span></div>
+      ${sf.map(f => `<div class="farm-card" data-idx="${farms.indexOf(f)}" onclick="selectFarm(${farms.indexOf(f)})">
+        <div class="name">#${f.rank} ${f.name}</div>
+        <div class="detail">${f.city}, ${f.county}</div>
+        <div class="badges">
+          <span class="badge badge-acres">${f.acres.toLocaleString()} acres</span>
+          <span class="badge badge-rm">RM ${f.rm}</span>
+          ${f.dairy ? '<span class="badge badge-dairy">Dairy</span>' : ''}
+        </div>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+
+  document.getElementById('farmCount').textContent = filtered.length;
+  document.getElementById('totalAcres').textContent = filtered.reduce((s,f) => s+f.acres, 0).toLocaleString();
+}
+
+function applyFilters() {
+  let filtered = farms;
+  if (activeFilters.state !== 'all') filtered = filtered.filter(f => f.state === activeFilters.state);
+  if (activeFilters.dairy) filtered = filtered.filter(f => f.dairy);
+  if (activeFilters.acres2000) filtered = filtered.filter(f => f.acres >= 2000);
+  renderMarkers(filtered);
+  renderList(filtered);
+}
+
+function selectFarm(idx) {
+  const farm = farms[idx];
+  document.querySelectorAll('.farm-card').forEach(c => c.classList.remove('active'));
+  const card = document.querySelector(`.farm-card[data-idx="${idx}"]`);
+  if (card) card.classList.add('active');
+  map.setView([farm.lat, farm.lng], 10);
+  const marker = markers.find(m => m.farmData === farm);
+  if (marker) marker.openPopup();
+}
+
+// State filter buttons
+document.querySelectorAll('#stateFilters .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#stateFilters .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilters.state = btn.dataset.state;
+    applyFilters();
+  });
+});
+
+// Toggle filters
+document.getElementById('dairyFilter').addEventListener('click', function() {
+  this.classList.toggle('active');
+  activeFilters.dairy = this.classList.contains('active');
+  applyFilters();
+});
+document.getElementById('acresFilter').addEventListener('click', function() {
+  this.classList.toggle('active');
+  activeFilters.acres2000 = this.classList.contains('active');
+  applyFilters();
+});
+
+applyFilters();
+</script>
+</body>
+</html>
