@@ -3,126 +3,147 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Top 10 Organic Soybean Farms by State</title>
+<title>Top 20 Organic Soybean Farms by State</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
+  :root {
+    --navy: #0D1D48; --navy-deep: #1F3774; --navy-mid: #163060;
+    --green: #4B9C2D; --green-dark: #295134; --gold: #F8D91D; --gold-mark: #E0B000;
+    --blue: #109EDC; --offwhite: #E7E5DD;
+    --ink: #0D1D48; --ink-2: #4a5878; --line: #dfe3ea; --surface: #f6f7f4;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f0f2f5; }
+  body { font-family: Calibri, Carlito, 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--surface); color: var(--ink); }
 
   .header {
-    background: linear-gradient(135deg, #1a5e1f 0%, #2d8a33 50%, #4aa84f 100%);
-    color: white; padding: 20px 30px; display: flex; align-items: center; gap: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    background: var(--navy); color: white; padding: 14px 28px;
+    display: flex; align-items: center; gap: 24px;
+    border-bottom: 4px solid var(--green);
   }
-  .header h1 { font-size: 22px; font-weight: 600; }
-  .header p { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+  .header .logo { height: 30px; width: auto; flex: none; }
+  .header .divider { width: 1px; align-self: stretch; background: rgba(231,229,221,0.25); }
+  .header h1 { font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; font-size: 21px; font-weight: 700; letter-spacing: 0.2px; }
+  .header p { font-size: 13px; color: var(--offwhite); opacity: 0.85; margin-top: 3px; }
+  .header p .accent { color: var(--gold); font-weight: 600; opacity: 1; }
 
-  .main { display: flex; height: calc(100vh - 80px); }
+  .main { display: flex; height: calc(100vh - 78px); }
 
   .sidebar {
-    width: 360px; min-width: 360px; background: white; overflow-y: auto;
-    border-right: 1px solid #ddd; display: flex; flex-direction: column;
+    width: 380px; min-width: 380px; background: white; overflow-y: auto;
+    border-right: 1px solid var(--line); display: flex; flex-direction: column;
   }
 
   .filters {
-    padding: 14px 16px; border-bottom: 1px solid #e5e7eb;
-    background: #fafbfc; display: flex; flex-direction: column; gap: 10px;
+    padding: 14px 16px; border-bottom: 1px solid var(--line);
+    background: white; display: flex; flex-direction: column; gap: 10px;
   }
-  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink-2); }
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
   .filter-btn {
-    padding: 6px 14px; border-radius: 20px; border: 1.5px solid #d1d5db;
-    background: white; cursor: pointer; font-size: 12px; font-weight: 500;
-    color: #374151; transition: all 0.15s;
+    padding: 5px 12px; border-radius: 20px; border: 1.5px solid var(--line);
+    background: white; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600;
+    color: var(--ink); transition: all 0.15s;
   }
-  .filter-btn:hover { border-color: #2d8a33; color: #2d8a33; }
-  .filter-btn.active { background: #2d8a33; color: white; border-color: #2d8a33; }
+  .filter-btn:hover { border-color: var(--green); color: var(--green-dark); }
+  .filter-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+  .filter-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
   .farm-list { flex: 1; overflow-y: auto; }
 
-  .state-group { border-bottom: 1px solid #e5e7eb; }
+  .state-group { border-bottom: 1px solid var(--line); }
   .state-header {
-    padding: 10px 16px; font-weight: 700; font-size: 13px;
-    text-transform: uppercase; letter-spacing: 0.5px;
-    background: #f3f4f6; color: #1f2937; cursor: pointer;
+    padding: 9px 16px; font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; font-weight: 700; font-size: 12.5px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    background: var(--navy-deep); color: white; border-left: 4px solid var(--green);
     display: flex; justify-content: space-between; align-items: center;
     position: sticky; top: 0; z-index: 2;
   }
   .state-header .count {
-    background: #e5e7eb; padding: 2px 8px; border-radius: 10px;
-    font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 10px;
+    font-size: 11px; font-weight: 700;
   }
 
   .farm-card {
-    padding: 12px 16px; border-bottom: 1px solid #f0f0f0;
-    cursor: pointer; transition: background 0.12s;
+    padding: 11px 16px; border-bottom: 1px solid #eef0f3;
+    cursor: pointer; transition: background 0.12s; border-left: 3px solid transparent;
   }
-  .farm-card:hover { background: #f0fdf4; }
-  .farm-card.active { background: #dcfce7; border-left: 3px solid #2d8a33; }
-  .farm-card .name { font-weight: 600; font-size: 13px; color: #111827; margin-bottom: 3px; }
-  .farm-card .detail { font-size: 11.5px; color: #6b7280; line-height: 1.5; }
+  .farm-card:hover { background: #f1f7ee; }
+  .farm-card.active { background: #e6f2e0; border-left-color: var(--green); }
+  .farm-card .name { font-weight: 700; font-size: 13.5px; color: var(--ink); margin-bottom: 2px; }
+  .farm-card .detail { font-size: 12px; color: var(--ink-2); line-height: 1.45; }
   .farm-card .badges { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-  .badge {
-    padding: 2px 8px; border-radius: 4px; font-size: 10.5px; font-weight: 600;
-  }
-  .badge-acres { background: #dbeafe; color: #1d4ed8; }
-  .badge-rm { background: #fef3c7; color: #92400e; }
-  .badge-dairy { background: #fce7f3; color: #9d174d; }
+  .badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+  .badge-acres { background: #e8eef9; color: var(--navy-deep); }
+  .badge-rm { background: #e6f2e0; color: var(--green-dark); }
+  .badge-dairy { background: #fdf3c4; color: #6b5300; }
 
   #map { flex: 1; z-index: 1; }
 
   .legend {
-    position: absolute; bottom: 30px; right: 10px; z-index: 1000;
-    background: white; padding: 14px 18px; border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.15); font-size: 12px;
+    background: white; padding: 12px 16px; border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(13,29,72,0.18); font-size: 12px; color: var(--ink);
+    border-top: 3px solid var(--green);
   }
-  .legend h4 { margin-bottom: 8px; font-size: 13px; color: #1f2937; }
-  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
-  .legend-dot {
-    width: 14px; height: 14px; border-radius: 50%; border: 2px solid white;
-    box-shadow: 0 0 3px rgba(0,0,0,0.3);
-  }
+  .legend h4 { font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; margin-bottom: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--navy); }
+  .legend-note { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 11px; }
 
-  .leaflet-popup-content-wrapper { border-radius: 10px; }
-  .popup-content { min-width: 220px; }
-  .popup-content h3 { font-size: 14px; margin-bottom: 6px; color: #1a5e1f; }
-  .popup-content table { width: 100%; font-size: 12px; border-collapse: collapse; }
-  .popup-content td { padding: 3px 0; vertical-align: top; }
-  .popup-content td:first-child { font-weight: 600; color: #6b7280; width: 100px; }
+  .leaflet-popup-content-wrapper { border-radius: 8px; border-top: 4px solid var(--green); }
+  .popup-content { min-width: 230px; font-family: Calibri, Carlito, 'Segoe UI', system-ui, sans-serif; }
+  .popup-content h3 { font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; font-size: 14px; margin-bottom: 6px; color: var(--navy); }
+  .popup-content table { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+  .popup-content td { padding: 3px 0; vertical-align: top; color: var(--ink); }
+  .popup-content td:first-child { font-weight: 700; color: var(--ink-2); width: 95px; }
+  .popup-content a { color: #006BB2; }
 
   .summary-bar {
-    padding: 10px 16px; background: #f9fafb; border-bottom: 1px solid #e5e7eb;
-    font-size: 12px; color: #6b7280; display: flex; justify-content: space-between;
+    padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line);
+    font-size: 12.5px; color: var(--ink-2); display: flex; justify-content: space-between;
   }
-  .summary-bar strong { color: #111827; }
+  .summary-bar strong { color: var(--ink); }
 </style>
 </head>
 <body>
 
 <div class="header">
+  <svg class="logo" role="img" aria-label="Confluence Genetics" xmlns="http://www.w3.org/2000/svg" id="cl-b" viewBox="0 0 1578.7 223.66"><defs><style>.cl-d{fill:#00a6de;}.cl-e{fill:#489141;}.cl-f{fill:#fff;}.cl-g{fill:#fdd923;}</style></defs><g id="cl-c"><path class="cl-f" d="M324.87,61.35c38,0,66.97,14.18,66.97,44.99v1.44h-40.26v-1.44c0-8.22-10.48-13.76-26.71-13.76h-5.14c-18.08,0-27.73,8.01-27.73,20.54v8.83c0,12.12,9.66,19.11,27.73,19.11h5.14c16.02,0,27.53-4.72,27.53-14.38v-1.23h40.26v1.23c0,30.2-29.58,45.61-67.79,45.61h-5.14c-40.88,0-68.61-16.44-68.61-50.95v-7.6c0-34.72,27.73-52.39,68.61-52.39h5.14Z"></path><path class="cl-f" d="M475.25,61.35c41.5,0,69.64,17.46,69.64,51.56v7.81c0,34.72-28.14,51.56-69.64,51.56h-5.34c-41.5,0-69.64-16.85-69.64-51.56v-7.81c0-34.1,27.94-51.56,69.64-51.56h5.34ZM441.15,112.71v8.22c0,11.5,6.98,20.13,28.76,20.13h5.34c21.78,0,28.76-8.63,28.76-20.13v-8.22c0-11.71-6.98-20.13-28.76-20.13h-5.34c-21.78,0-28.76,8.42-28.76,20.13Z"></path><path class="cl-f" d="M596.05,63.4l.16,14.79c10.24-13.37,25.1-16.85,44.42-16.85h5.14c30.4,0,45.81,15.61,45.81,48.28v60.6h-40.88v-55.62c0-14.17-8.4-23.81-25.86-23.81h-5.14c-17.46,0-23.64,9.64-23.64,23.81v55.62h-40.88V63.4h40.88Z"></path><path class="cl-f" d="M1181.04,63.4l.16,14.79c10.24-13.37,25.1-16.85,44.42-16.85h5.14c30.4,0,45.81,15.61,45.81,48.28v60.6h-40.88v-55.62c0-14.17-8.4-23.81-25.86-23.81h-5.14c-17.46,0-23.64,9.64-23.64,23.81v55.62h-40.88V63.4h40.88Z"></path><path class="cl-f" d="M938.28,170.23l-.16-14.79c-10.24,13.37-25.1,16.85-44.42,16.85h-5.14c-30.4,0-45.81-15.61-45.81-48.28v-60.6h40.88v55.62c0,14.17,8.4,23.81,25.86,23.81h5.14c17.46,0,23.64-9.64,23.64-23.81v-55.62h40.88v106.83h-40.88Z"></path><path class="cl-f" d="M772.32,13.09c32.87,0,59.57,14.36,59.57,46.61v110.52h-40.88V57.55c0-9.04-5.14-25.17-18.69-25.17h-3.49c-13.76,0-18.9,16.13-18.9,25.17v5.86h24.03v17.92h-24.03v88.91h-40.88v-88.91h-13.25v-17.92h13.25v-3.7c0-32.25,27.32-46.61,59.78-46.61h3.49Z"></path><path class="cl-f" d="M1511.11,61.35c38.83,0,67.59,19.36,67.59,54.9v8.14h-102.51c0,11.52,9.65,21.29,29.79,21.29h5.14c14.59,0,24.86-2.98,28.76-11.2h37.39c-3.29,20.75-23.01,37.8-66.15,37.8h-5.14c-39.03,0-68.2-16.02-68.2-50.95v-7.6c0-35.54,28.96-52.39,68.2-52.39h5.14ZM1477.01,105.26h62.86c-.76-12.26-13.15-20.01-28.76-20.01h-5.34c-17.05,0-28.35,9.28-28.76,20.01Z"></path><path class="cl-f" d="M1062.89,61.35c38.83,0,67.59,19.36,67.59,54.9v8.14h-102.51c0,11.52,9.65,21.29,29.79,21.29h5.14c14.59,0,24.86-2.98,28.76-11.2h37.39c-3.29,20.75-23.01,37.8-66.15,37.8h-5.14c-39.03,0-68.2-16.02-68.2-50.95v-7.6c0-35.54,28.96-52.39,68.2-52.39h5.14ZM1028.79,105.26h62.86c-.76-12.26-13.15-20.01-28.76-20.01h-5.34c-17.05,0-28.35,9.28-28.76,20.01Z"></path><path class="cl-f" d="M1360.5,61.35c38.01,0,66.97,14.18,66.97,44.99v1.44h-40.26v-1.44c0-8.22-10.48-13.76-26.71-13.76h-5.14c-18.08,0-27.73,8.01-27.73,20.54v8.83c0,12.12,9.66,19.11,27.73,19.11h5.14c16.02,0,27.53-4.72,27.53-14.38v-1.23h40.26v1.23c0,30.2-29.58,45.61-67.79,45.61h-5.14c-40.88,0-68.61-16.44-68.61-50.95v-7.6c0-34.72,27.73-52.39,68.61-52.39h5.14Z"></path><path class="cl-f" d="M111.83,0C50.17,0,0,50.17,0,111.83s50.17,111.83,111.83,111.83,111.83-50.17,111.83-111.83S173.5,0,111.83,0Z"></path><path class="cl-g" d="M206.98,77.23l-69.6-10.99c-10-1.58-19.31-6.07-26.77-12.91l-37.43-34.34c-1.55-1.42-1.06-3.96.9-4.73,11.72-4.56,24.45-7.07,37.76-7.07,44.42,0,82.44,27.83,97.59,66.96.63,1.64-.72,3.35-2.45,3.08Z"></path><path class="cl-d" d="M44.65,38.9l35.31,29.57c12.14,10.16,27.14,16.29,42.93,17.53l90.14,7.08c1.03.08,1.89.85,2.06,1.88.41,2.53.74,5.1.97,7.69.12,1.35-1.01,2.5-2.36,2.43L11.7,95.49c-1.7-.08-2.97-1.64-2.65-3.31,3.88-20.31,13.64-38.54,27.45-52.87,2.17-2.26,5.74-2.42,8.15-.41Z"></path><path class="cl-d" d="M11.78,128.54l201.87-9.57c1.36-.06,2.49,1.08,2.36,2.44-.23,2.46-.54,4.9-.93,7.31-.17,1.02-1.03,1.8-2.06,1.88l-90.14,7.08c-15.78,1.24-30.79,7.37-42.93,17.53l-35.31,29.57c-2.4,2.01-5.97,1.85-8.14-.41-13.72-14.24-23.45-32.34-27.37-52.5-.33-1.67.94-3.24,2.65-3.32Z"></path><path class="cl-e" d="M111.83,216.48c-13.31,0-26.04-2.52-37.76-7.07-1.96-.76-2.44-3.31-.9-4.73l37.43-34.34c7.46-6.84,16.77-11.34,26.77-12.91l69.6-10.99c1.73-.27,3.08,1.44,2.45,3.08-15.16,39.13-53.18,66.96-97.59,66.96Z"></path><path class="cl-f" d="M1287.43,207.19v-.09c0-8.81,6.86-16.02,16.24-16.02,5.58,0,8.94,1.5,12.17,4.25l-4.29,5.18c-2.39-1.99-4.52-3.14-8.1-3.14-4.96,0-8.9,4.38-8.9,9.65v.09c0,5.67,3.9,9.83,9.38,9.83,2.48,0,4.69-.62,6.42-1.86v-4.43h-6.86v-5.89h13.46v13.46c-3.19,2.7-7.57,4.91-13.24,4.91-9.65,0-16.29-6.77-16.29-15.94Z"></path><path class="cl-f" d="M1332.36,191.61h23.37v6.06h-16.6v6.29h14.61v6.06h-14.61v6.51h16.82v6.06h-23.59v-30.99Z"></path><path class="cl-f" d="M1370.87,191.61h6.29l14.52,19.08v-19.08h6.73v30.99h-5.8l-15.01-19.7v19.7h-6.73v-30.99Z"></path><path class="cl-f" d="M1414.68,191.61h23.37v6.06h-16.6v6.29h14.61v6.06h-14.61v6.51h16.82v6.06h-23.59v-30.99Z"></path><path class="cl-f" d="M1460.4,197.9h-9.43v-6.29h25.67v6.29h-9.43v24.7h-6.82v-24.7Z"></path><path class="cl-f" d="M1491.03,191.61h6.82v30.99h-6.82v-30.99Z"></path><path class="cl-f" d="M1513.07,207.19v-.09c0-8.81,6.64-16.02,16.16-16.02,5.84,0,9.34,1.95,12.22,4.78l-4.34,5c-2.39-2.17-4.82-3.5-7.92-3.5-5.22,0-8.99,4.34-8.99,9.65v.09c0,5.31,3.67,9.74,8.99,9.74,3.54,0,5.71-1.42,8.14-3.63l4.34,4.38c-3.19,3.41-6.73,5.53-12.7,5.53-9.12,0-15.89-7.04-15.89-15.94Z"></path><path class="cl-f" d="M1553.84,218.08l4.03-4.82c2.79,2.3,5.71,3.76,9.25,3.76,2.79,0,4.47-1.11,4.47-2.92v-.09c0-1.73-1.06-2.61-6.24-3.94-6.24-1.59-10.27-3.32-10.27-9.47v-.09c0-5.62,4.52-9.34,10.85-9.34,4.52,0,8.37,1.42,11.51,3.94l-3.54,5.13c-2.74-1.9-5.44-3.05-8.06-3.05s-3.98,1.2-3.98,2.7v.09c0,2.04,1.33,2.7,6.69,4.07,6.29,1.64,9.83,3.89,9.83,9.29v.09c0,6.15-4.69,9.61-11.38,9.61-4.69,0-9.43-1.64-13.15-4.96Z"></path><path class="cl-f" d="M1563.23,63.1h-2.7v-1.53h7.07v1.53h-2.7v7.22h-1.68v-7.22ZM1569.48,61.57h1.79l2.64,4.15,2.64-4.15h1.73v8.75h-1.62v-6.22l-2.7,4.18h-.17l-2.7-4.18v6.22h-1.62v-8.75Z"></path></g></svg>
+  <div class="divider"></div>
   <div>
-    <h1>Top 10 Organic Soybean Farms by State</h1>
-    <p>High Oleic Dairy Feed Prospects &mdash; Source: USDA Organic Integrity Database, Feb 2026</p>
+    <h1>Top 20 Organic Soybean Farms by State</h1>
+    <p><span class="accent">High Oleic Dairy Feed Prospects</span> &middot; Source: USDA Organic Integrity Database, Dec 2026 &middot; ranked by total certified acres</p>
   </div>
 </div>
 
 <div class="main">
   <div class="sidebar">
     <div class="filters">
+      <div class="filter-label">State</div>
       <div class="filter-row" id="stateFilters">
         <button class="filter-btn active" data-state="all">All States</button>
         <button class="filter-btn" data-state="Iowa">Iowa</button>
         <button class="filter-btn" data-state="Illinois">Illinois</button>
         <button class="filter-btn" data-state="Indiana">Indiana</button>
         <button class="filter-btn" data-state="Missouri">Missouri</button>
+        <button class="filter-btn" data-state="Minnesota">Minnesota</button>
+        <button class="filter-btn" data-state="Wisconsin">Wisconsin</button>
+        <button class="filter-btn" data-state="Nebraska">Nebraska</button>
+        <button class="filter-btn" data-state="South Dakota">South Dakota</button>
+        <button class="filter-btn" data-state="Kansas">Kansas</button>
+        <button class="filter-btn" data-state="Ohio">Ohio</button>
+        <button class="filter-btn" data-state="Michigan">Michigan</button>
+        <button class="filter-btn" data-state="Pennsylvania">Pennsylvania</button>
+        <button class="filter-btn" data-state="New York">New York</button>
       </div>
+      <div class="filter-label">Show</div>
       <div class="filter-row">
         <button class="filter-btn" id="dairyFilter" data-filter="dairy">Dairy Only</button>
         <button class="filter-btn" id="acresFilter" data-filter="acres2000">2,000+ Acres</button>
       </div>
     </div>
     <div class="summary-bar" id="summaryBar">
-      <span>Showing <strong id="farmCount">40</strong> farms</span>
+      <span>Showing <strong id="farmCount">260</strong> farms</span>
       <span>Total: <strong id="totalAcres">0</strong> certified acres</span>
     </div>
     <div class="farm-list" id="farmList"></div>
@@ -133,77 +154,305 @@
 <script>
 const farms = [
   // IOWA
-  {state:"Iowa",rank:1,name:"Clear Creek Acres",contact:"Jack Fehr",city:"West Bend",county:"Palo Alto County",acres:18746,dairy:false,phone:"712-358-0097",email:"jack.clearcreekacres@gmail.com",rm:"2.0 – 2.5",lat:42.9583,lng:-94.4388},
-  {state:"Iowa",rank:2,name:"Wirtz Brothers",contact:"Garrett Wirtz",city:"Whittemore",county:"Palo Alto County",acres:5717,dairy:false,phone:"515-320-4541",email:"garrett.wirtz@gmail.com",rm:"2.0 – 2.5",lat:43.0622,lng:-94.4227},
-  {state:"Iowa",rank:3,name:"KWC Farms",contact:"Darin Banwart",city:"West Bend",county:"Kossuth County",acres:3355,dairy:false,phone:"515-320-2204",email:"banwart7@gmail.com",rm:"2.0 – 2.5",lat:42.9583,lng:-94.4488},
-  {state:"Iowa",rank:4,name:"Kollasch Land and Livestock",contact:"Matt Kollasch",city:"Whittemore",county:"Palo Alto County",acres:2994,dairy:false,phone:"515-320-0245",email:"kollaschll@gmail.com",rm:"2.0 – 2.5",lat:43.0622,lng:-94.4327},
-  {state:"Iowa",rank:5,name:"Specialty Grain Producers, LLC",contact:"Steve Merfeld",city:"Nashua",county:"Floyd County",acres:2761,dairy:false,phone:"",email:"",rm:"2.0 – 2.5",lat:42.9530,lng:-92.5366},
-  {state:"Iowa",rank:6,name:"Bowden Farms, LLC",contact:"Keith Bowden",city:"Williams",county:"Hamilton County",acres:2342,dairy:false,phone:"",email:"",rm:"2.5 – 3.0",lat:42.4886,lng:-93.5447},
-  {state:"Iowa",rank:7,name:"MJF Farms",contact:"Jordan Knobloch",city:"West Bend",county:"Kossuth County",acres:2291,dairy:false,phone:"",email:"",rm:"2.0 – 2.5",lat:42.9583,lng:-94.4588},
-  {state:"Iowa",rank:8,name:"Countryside Farm L.L.C.",contact:"Michael Fehr",city:"West Bend",county:"Kossuth County",acres:2233,dairy:false,phone:"515-887-4838",email:"countrysidefarm20@yahoo.com",rm:"2.0 – 2.5",lat:42.9583,lng:-94.4288},
-  {state:"Iowa",rank:9,name:"Myer Farms",contact:"Duane Myer",city:"Curlew",county:"Palo Alto County",acres:2104,dairy:false,phone:"712-358-0156",email:"duanemyer@ncn.net",rm:"2.0 – 2.5",lat:42.9747,lng:-94.7869},
-  {state:"Iowa",rank:10,name:"Shriver Farms, LLC",contact:"Scott Shriver",city:"Jefferson",county:"Greene County",acres:2091,dairy:false,phone:"515-370-0036",email:"shriverfarms@gmail.com",rm:"2.5 – 3.0",lat:42.0153,lng:-94.3775},
+  {"state": "Iowa", "rank": 1, "name": "Clear Creek Acres", "contact": "Jack Fehr", "city": "West Bend", "county": "Palo Alto County", "acres": 22353, "dairy": false, "phone": "712-358-0097", "email": "jack.clearcreekacres@gmail.com", "rm": "2.0 – 2.5", "lat": 42.96, "lng": -94.4297},
+  {"state": "Iowa", "rank": 2, "name": "Wirtz Brothers", "contact": "Garrett Wirtz", "city": "Whittemore", "county": "Palo Alto County", "acres": 5717, "dairy": false, "phone": "515-320-4541", "email": "garrett.wirtz@gmail.com", "rm": "2.0 – 2.5", "lat": 43.0633, "lng": -94.4092},
+  {"state": "Iowa", "rank": 3, "name": "G 3Organic LLC", "contact": "Nathan Grimm", "city": "West Bend", "county": "Kossuth County", "acres": 4915, "dairy": false, "phone": "515-341-2622", "email": "nategrimm34@gmail.com", "rm": "2.0 – 2.5", "lat": 42.9714, "lng": -94.4408},
+  {"state": "Iowa", "rank": 4, "name": "KWC Farms", "contact": "Darin Banwart", "city": "West Bend", "county": "Kossuth County", "acres": 3414, "dairy": false, "phone": "515-320-2204", "email": "banwart7@gmail.com", "rm": "2.0 – 2.5", "lat": 42.9671, "lng": -94.4586},
+  {"state": "Iowa", "rank": 5, "name": "Kollasch Land and Livestock", "contact": "Matt Kollasch", "city": "Whittemore", "county": "Palo Alto County", "acres": 2994, "dairy": false, "phone": "515-320-0245", "email": "kollaschll@gmail.com", "rm": "2.0 – 2.5", "lat": 43.0737, "lng": -94.4332},
+  {"state": "Iowa", "rank": 6, "name": "Getting Farms LTD", "contact": "Andrew Getting", "city": "Sanborn", "county": "O'Brien County", "acres": 2981, "dairy": false, "phone": "605-251-1071", "email": "gettingandy@gmail.com", "rm": "2.0 – 2.5", "lat": 43.1814, "lng": -95.6553},
+  {"state": "Iowa", "rank": 7, "name": "Specialty Grain Producers, LLC", "contact": "Steve Merfeld", "city": "Nashua", "county": "Floyd County", "acres": 2761, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 42.9504, "lng": -92.5425},
+  {"state": "Iowa", "rank": 8, "name": "Bowden Farms, LLC", "contact": "Keith Bowden", "city": "Williams", "county": "Hamilton County", "acres": 2644, "dairy": false, "phone": "", "email": "", "rm": "2.5 – 3.0", "lat": 42.4892, "lng": -93.5412},
+  {"state": "Iowa", "rank": 9, "name": "Myer Farms", "contact": "Duane Myer", "city": "Curlew", "county": "Palo Alto County", "acres": 2485, "dairy": false, "phone": "712-358-0156", "email": "duanemyer@ncn.net", "rm": "2.0 – 2.5", "lat": 42.9797, "lng": -94.7378},
+  {"state": "Iowa", "rank": 10, "name": "MJF Farms", "contact": "Jordan Knobloch", "city": "West Bend", "county": "Kossuth County", "acres": 2291, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 42.9529, "lng": -94.4586},
+  {"state": "Iowa", "rank": 11, "name": "Shriver Farms, LLC", "contact": "Scott Shriver", "city": "Jefferson", "county": "Greene County", "acres": 2266, "dairy": false, "phone": "515-370-0036", "email": "shriverfarms@gmail.com", "rm": "2.5 – 3.0", "lat": 42.0177, "lng": -94.3794},
+  {"state": "Iowa", "rank": 12, "name": "Countryside Farm L.L.C.", "contact": "Michael Fehr", "city": "West Bend", "county": "Kossuth County", "acres": 2233, "dairy": false, "phone": "515-887-4838", "email": "countrysidefarm20@yahoo.com", "rm": "2.0 – 2.5", "lat": 42.9486, "lng": -94.4408},
+  {"state": "Iowa", "rank": 13, "name": "Cedar Lane Organic Farms LLC", "contact": "Alan Wettstein", "city": "Bloomfield", "county": "Davis County", "acres": 2192, "dairy": false, "phone": "641-208-7901", "email": "", "rm": "2.5 – 3.0", "lat": 40.7491, "lng": -92.401},
+  {"state": "Iowa", "rank": 14, "name": "Woodford Farms", "contact": "Lisa K. Joynt", "city": "Mallard", "county": "Palo Alto County", "acres": 2074, "dairy": false, "phone": "712-298-0282", "email": "jcwoodford@ncn.net", "rm": "2.0 – 2.5", "lat": 42.9394, "lng": -94.6834},
+  {"state": "Iowa", "rank": 15, "name": "A & W Farm Operations, Inc", "contact": "Noah Wendt", "city": "Cambridge", "county": "Polk County", "acres": 1445, "dairy": false, "phone": "", "email": "", "rm": "2.5 – 3.0", "lat": 41.9017, "lng": -93.5366},
+  {"state": "Iowa", "rank": 16, "name": "Parker Beard - Canoe Creek Dairy", "contact": "Parker Beard", "city": "Decorah", "county": "Winneshiek County", "acres": 1413, "dairy": true, "phone": "563-419-3780", "email": "estherandparkerb@gmail.com", "rm": "2.0 – 2.5", "lat": 43.3016, "lng": -91.7848},
+  {"state": "Iowa", "rank": 17, "name": "Daniel Regan, Chelsea Regan, Daylen Regan - Regan Organic Dairy", "contact": "Daniel Regan", "city": "Waukon", "county": "Allamakee County", "acres": 1395, "dairy": true, "phone": "", "email": "danny.regan1971@gmail.com", "rm": "2.0 – 2.5", "lat": 43.2685, "lng": -91.4785},
+  {"state": "Iowa", "rank": 18, "name": "Hafner, Inc.", "contact": "Jeff Hafner", "city": "Panora", "county": "Guthrie County", "acres": 1384, "dairy": false, "phone": "641-755-2391", "email": "", "rm": "2.5 – 3.0", "lat": 41.6911, "lng": -94.3639},
+  {"state": "Iowa", "rank": 19, "name": "Karl & Denise Fehr", "contact": "Karl Fehr", "city": "Whittemore", "county": "Kossuth County", "acres": 1330, "dairy": false, "phone": "712-358-2184", "email": "kdffarm@yahoo.com", "rm": "2.0 – 2.5", "lat": 43.0529, "lng": -94.4332},
+  {"state": "Iowa", "rank": 20, "name": "Matt Wettstein, Jon Wettstein, Jonah Wettstein", "contact": "Matt Wettstein", "city": "Bloomfield", "county": "Davis County", "acres": 1202, "dairy": false, "phone": "641-208-5614", "email": "", "rm": "2.5 – 3.0", "lat": 40.7491, "lng": -92.433},
   // ILLINOIS
-  {state:"Illinois",rank:1,name:"Legacy Organic Acres, LLC",contact:"Tom Fernandes",city:"Poplar Grove",county:"Boone County",acres:7109,dairy:false,phone:"",email:"",rm:"2.3 – 3.3",lat:42.3683,lng:-88.8223},
-  {state:"Illinois",rank:2,name:"GREEN JOBS ORGANICS LLC",contact:"James McCune",city:"Ottawa",county:"LaSalle County",acres:4679,dairy:false,phone:"",email:"kenn@peakagsolutions.com",rm:"2.5 – 3.3",lat:41.3456,lng:-88.8426},
-  {state:"Illinois",rank:3,name:"Willrett Natural Farm LLC",contact:"Jacob Willrett",city:"Malta",county:"DeKalb County",acres:4352,dairy:false,phone:"(815) 762-8266",email:"jwillrett.wnf@gmail.com",rm:"2.3 – 3.3",lat:41.9297,lng:-88.8626},
-  {state:"Illinois",rank:4,name:"Janie's Farm Organics",contact:"Ross Wilken",city:"Danforth",county:"Iroquois County",acres:3198,dairy:false,phone:"815-471-2310",email:"ross@janiesfarm.com",rm:"2.8 – 3.6",lat:40.8206,lng:-87.9778},
-  {state:"Illinois",rank:5,name:"Butler Family Farms, Inc.",contact:"Aaron Butler",city:"Malta",county:"DeKalb County",acres:2963,dairy:false,phone:"(815) 751-0006",email:"aaronbutler478@gmail.com",rm:"2.3 – 3.3",lat:41.9297,lng:-88.8726},
-  {state:"Illinois",rank:6,name:"WALNUT CREEK ORGANICS LLC",contact:"Pete Wettstein",city:"Eureka",county:"Woodford County",acres:2559,dairy:false,phone:"",email:"walnutcreekorganics@gmail.com",rm:"3.1 – 4.1",lat:40.7214,lng:-89.2726},
-  {state:"Illinois",rank:7,name:"Anderson Family Farm",contact:"Jeffrey Anderson",city:"Malta",county:"Kane County",acres:2481,dairy:false,phone:"(815) 751-1463",email:"jeffandersonorganics@gmail.com",rm:"2.3 – 3.3",lat:41.9297,lng:-88.8526},
-  {state:"Illinois",rank:8,name:"GOLDMINE FARMS LLC",contact:"Luke Epley",city:"Pana",county:"Christian County",acres:2385,dairy:false,phone:"",email:"epley10@hotmail.com",rm:"3.1 – 4.1",lat:39.3889,lng:-89.0801},
-  {state:"Illinois",rank:9,name:"Clarkson Farm",contact:"Lynn Clarkson",city:"Cerro Gordo",county:"Piatt County",acres:2183,dairy:false,phone:"303-875-1555",email:"",rm:"3.1 – 4.1",lat:39.8878,lng:-88.7282},
-  {state:"Illinois",rank:10,name:"Garrison & James Govig",contact:"Garrison & James Govig",city:"Malta",county:"DeKalb County",acres:2167,dairy:false,phone:"(815) 751-2757",email:"ggovig55@gmail.com",rm:"2.3 – 3.3",lat:41.9297,lng:-88.8826},
+  {"state": "Illinois", "rank": 1, "name": "Legacy Organic Acres, LLC", "contact": "Tom Fernandes", "city": "Poplar Grove", "county": "Boone County", "acres": 11175, "dairy": false, "phone": "", "email": "", "rm": "2.3 – 3.3", "lat": 42.3511, "lng": -88.8438},
+  {"state": "Illinois", "rank": 2, "name": "Willrett Natural Farm LLC", "contact": "Jacob Willrett", "city": "Malta", "county": "DeKalb County", "acres": 6051, "dairy": false, "phone": "815-762-8266", "email": "jwillrett.wnf@gmail.com", "rm": "2.3 – 3.3", "lat": 41.9295, "lng": -88.8552},
+  {"state": "Illinois", "rank": 3, "name": "GREEN JOBS ORGANICS LLC", "contact": "", "city": "Sheffield", "county": "LaSalle County", "acres": 4318, "dairy": false, "phone": "", "email": "kenn@peakagsolutions.com", "rm": "2.5 – 3.3", "lat": 41.358, "lng": -89.7232},
+  {"state": "Illinois", "rank": 4, "name": "Anderson Family Farm", "contact": "Jeffrey Anderson", "city": "Malta", "county": "Kane County", "acres": 3243, "dairy": false, "phone": "815-751-1463", "email": "jeffandersonorganics@gmail.com", "rm": "2.3 – 3.3", "lat": 41.9415, "lng": -88.8712},
+  {"state": "Illinois", "rank": 5, "name": "Janie's Farm Organics", "contact": "Ross Wilken", "city": "Danforth", "county": "Iroquois County", "acres": 3198, "dairy": false, "phone": "815-471-2310", "email": "ross@janiesfarm.com", "rm": "2.8 – 3.6", "lat": 40.822, "lng": -87.9778},
+  {"state": "Illinois", "rank": 6, "name": "Butler Family Farms, Inc.", "contact": "Aaron Butler", "city": "Malta", "county": "DeKalb County", "acres": 2947, "dairy": false, "phone": "815-751-0006", "email": "aaronbutler478@gmail.com", "rm": "2.3 – 3.3", "lat": 41.9295, "lng": -88.8872},
+  {"state": "Illinois", "rank": 7, "name": "Jeffery, Steve, Gilman, and Johnathan Heinsohn", "contact": "Jeffery Heinsohn", "city": "Kirkland", "county": "Cook County", "acres": 2815, "dairy": false, "phone": "815-979-5457", "email": "", "rm": "2.3 – 3.3", "lat": 42.0902, "lng": -88.8486},
+  {"state": "Illinois", "rank": 8, "name": "MOSER FAMILY FARMS LLC.", "contact": "Kevin Moser", "city": "Fairbury", "county": "", "acres": 2604, "dairy": false, "phone": "815-848-3852", "email": "kevinmoser@maxwire.net", "rm": "2.8 – 3.6", "lat": 40.7462, "lng": -88.5156},
+  {"state": "Illinois", "rank": 9, "name": "WALNUT CREEK ORGANICS LLC", "contact": "Trudy Blunier", "city": "Eureka", "county": "Woodford County", "acres": 2559, "dairy": false, "phone": "309-224-8930", "email": "trudy.blunier@yahoo.com", "rm": "3.1 – 4.1", "lat": 40.714, "lng": -89.277},
+  {"state": "Illinois", "rank": 10, "name": "William Harbecke Organic Farms, LLC", "contact": "William Harbecke", "city": "Sycamore", "county": "DeKalb County", "acres": 2468, "dairy": false, "phone": "815-739-1457", "email": "", "rm": "2.3 – 3.3", "lat": 41.9967, "lng": -88.6776},
+  {"state": "Illinois", "rank": 11, "name": "GOLDMINE FARMS LLC", "contact": "Jack Erisman, Luke Epley, Clint Epley", "city": "Pana", "county": "Christian County", "acres": 2392, "dairy": false, "phone": "217-226-4050", "email": "epley10@hotmail.com", "rm": "3.1 – 4.1", "lat": 39.3946, "lng": -89.0908},
+  {"state": "Illinois", "rank": 12, "name": "Garrison & James Govig", "contact": "Garrison & James Govig", "city": "Malta", "county": "DeKalb County", "acres": 2167, "dairy": false, "phone": "815-751-2757", "email": "ggovig55@gmail.com", "rm": "2.3 – 3.3", "lat": 41.9175, "lng": -88.8712},
+  {"state": "Illinois", "rank": 13, "name": "Bonne Terre Farms, LLC", "contact": "Joshua Faivre", "city": "Dekalb", "county": "", "acres": 2091, "dairy": false, "phone": "815-756-2090", "email": "", "rm": "2.3 – 3.3", "lat": 41.9289, "lng": -88.7464},
+  {"state": "Illinois", "rank": 14, "name": "SHAMBAUGH FARMS ORGANICS LLC.", "contact": "TJ Shambaugh, IV", "city": "Oakley", "county": "Macon County", "acres": 1920, "dairy": false, "phone": "217-433-6049", "email": "shamiv@hotmail.com", "rm": "3.1 – 4.1", "lat": 39.942, "lng": -88.8054},
+  {"state": "Illinois", "rank": 15, "name": "Clarkson Farm", "contact": "Lynn Clarkson", "city": "Cerro Gordo", "county": "Piatt County", "acres": 1906, "dairy": false, "phone": "303-875-1555", "email": "", "rm": "3.1 – 4.1", "lat": 39.8892, "lng": -88.7345},
+  {"state": "Illinois", "rank": 16, "name": "Jeremy & William House", "contact": "Jeremy House", "city": "Sheffield", "county": "Bureau County", "acres": 1892, "dairy": false, "phone": "815-303-6223", "email": "meadowhaven@gmail.com", "rm": "3.1 – 4.1", "lat": 41.358, "lng": -89.7552},
+  {"state": "Illinois", "rank": 17, "name": "Anderson Farms LTD", "contact": "Wesley Anderson", "city": "Shabbona", "county": "DeKalb County", "acres": 1863, "dairy": false, "phone": "815-761-5385", "email": "wesleya.farms@gmail.com", "rm": "2.3 – 3.3", "lat": 41.7643, "lng": -88.8822},
+  {"state": "Illinois", "rank": 18, "name": "HODEL TURKEY FARM Inc.", "contact": "Nathan Hodel", "city": "Roanoke", "county": "Woodford County", "acres": 1813, "dairy": false, "phone": "309-231-1403", "email": "hodelnw@hotmail.com", "rm": "3.1 – 4.1", "lat": 40.7985, "lng": -89.2013},
+  {"state": "Illinois", "rank": 19, "name": "MICHAEL JOHN SCULLY 1954 TRUST", "contact": "Rob Woodrow", "city": "Sherman", "county": "Sangamon County", "acres": 1653, "dairy": false, "phone": "217-496-3500", "email": "robwoodrow@farmlandsolutionsllc.com", "rm": "3.1 – 4.1", "lat": 39.8903, "lng": -89.6045},
+  {"state": "Illinois", "rank": 20, "name": "Andris Family Farm, LLC", "contact": "David Andris", "city": "Milford", "county": "Iroquois County", "acres": 1631, "dairy": false, "phone": "608-630-7026", "email": "deandris84@gmail.com", "rm": "2.8 – 3.6", "lat": 40.6278, "lng": -87.6961},
   // INDIANA
-  {state:"Indiana",rank:1,name:"SACRED GROUND",contact:"Rick Clark",city:"Williamsport",county:"Warren County",acres:2955,dairy:false,phone:"",email:"jennwhaley56@gmail.com",rm:"3.0 – 3.5",lat:40.2812,lng:-87.2942},
-  {state:"Indiana",rank:2,name:"JASON FEDERER",contact:"Jason Federer",city:"Wolcott",county:"White County",acres:2692,dairy:false,phone:"",email:"matt@livingprairiefarms.com",rm:"2.5 – 3.5",lat:40.7584,lng:-87.0372},
-  {state:"Indiana",rank:3,name:"DESUTTER FARMS Inc",contact:"Jennifer Whaley",city:"Attica",county:"Fountain County",acres:2310,dairy:false,phone:"",email:"jennwhaley56@gmail.com",rm:"3.0 – 3.5",lat:40.2942,lng:-87.2489},
-  {state:"Indiana",rank:4,name:"Hoffman Family Farms, Inc.",contact:"Todd Hoffman",city:"Silver Lake",county:"Kosciusko County",acres:2280,dairy:false,phone:"574-268-7189",email:"hoffmanfamilyfarms@gmail.com",rm:"2.5 – 3.0",lat:41.0720,lng:-85.8641},
-  {state:"Indiana",rank:5,name:"RICHARD SMITH FARMS Inc",contact:"Josh Miller",city:"Anderson",county:"Madison County",acres:2024,dairy:false,phone:"",email:"millerjr82@gmail.com",rm:"3.0 – 3.5",lat:40.1053,lng:-85.6803},
-  {state:"Indiana",rank:6,name:"JaRo Farms",contact:"Jake Frederick",city:"Crawfordsville",county:"Montgomery County",acres:1820,dairy:false,phone:"(765) 230-6278",email:"jaro.farms@yahoo.com",rm:"3.0 – 3.5",lat:40.0412,lng:-86.8745},
-  {state:"Indiana",rank:7,name:"IMS Dairy",contact:"Irvin Martin",city:"Nappanee",county:"Elkhart County",acres:1737,dairy:true,phone:"574-596-5618",email:"imsdairy9600@gmail.com",rm:"2.5 – 3.0",lat:41.4420,lng:-85.9997},
-  {state:"Indiana",rank:8,name:"McGuire Farms",contact:"Jeff McGuire",city:"Boonville",county:"Warrick County",acres:1488,dairy:false,phone:"812-568-6496",email:"",rm:"3.5 – 4.5",lat:38.0492,lng:-87.2742},
-  {state:"Indiana",rank:9,name:"KLEMP ORGANIC LLC",contact:"Andy Klemp",city:"Valparaiso",county:"Jasper County",acres:1465,dairy:false,phone:"",email:"andy@klemporganic.com",rm:"2.5 – 3.5",lat:41.4731,lng:-87.0611},
-  {state:"Indiana",rank:10,name:"CHARLES T FORD",contact:"Chuck Ford",city:"Thorntown",county:"Boone County",acres:1315,dairy:false,phone:"",email:"fordfarm@hotmail.com",rm:"3.0 – 3.5",lat:40.1292,lng:-86.6114},
+  {"state": "Indiana", "rank": 1, "name": "DESUTTER FARMS Inc", "contact": "Jennifer Whaley", "city": "Attica", "county": "Fountain County", "acres": 4412, "dairy": false, "phone": "219-863-1688", "email": "jennwhaley56@gmail.com", "rm": "3.0 – 3.5", "lat": 40.2874, "lng": -87.2452},
+  {"state": "Indiana", "rank": 2, "name": "JASON FEDERER", "contact": "Jason Federer", "city": "Wolcott", "county": "White County", "acres": 4119, "dairy": false, "phone": "765-479-0759", "email": "jason@livingprairiefarms.com", "rm": "2.5 – 3.5", "lat": 40.759, "lng": -87.0421},
+  {"state": "Indiana", "rank": 3, "name": "RICK CLARK dba SACRED GROUND", "contact": "Jennifer Whaley", "city": "Williamsport", "county": "Warren County", "acres": 3218, "dairy": false, "phone": "219-863-1688", "email": "jennwhaley56@gmail.com", "rm": "3.0 – 3.5", "lat": 40.2884, "lng": -87.2923},
+  {"state": "Indiana", "rank": 4, "name": "Hoffman Family Farms, Inc.", "contact": "Todd Hoffman", "city": "Silver Lake", "county": "Kosciusko County", "acres": 2504, "dairy": false, "phone": "574-268-7189", "email": "hoffmanfamilyfarms@gmail.com", "rm": "2.5 – 3.0", "lat": 41.0743, "lng": -85.8929},
+  {"state": "Indiana", "rank": 5, "name": "JaRo Farms", "contact": "Jake Frederick", "city": "Crawfordsville", "county": "Montgomery County", "acres": 1820, "dairy": false, "phone": "765-230-6278", "email": "jaro.farms@yahoo.com", "rm": "3.0 – 3.5", "lat": 40.0419, "lng": -86.8976},
+  {"state": "Indiana", "rank": 6, "name": "Origins Organics LLC - Bryce E. Shively", "contact": "Bryce E Shively", "city": "Albion", "county": "Noble County", "acres": 1722, "dairy": false, "phone": "260-503-9687", "email": "", "rm": "2.5 – 3.0", "lat": 41.3966, "lng": -85.4187},
+  {"state": "Indiana", "rank": 7, "name": "IMS Dairy", "contact": "Eric Martin", "city": "Nappanee", "county": "Elkhart County", "acres": 1647, "dairy": true, "phone": "574-596-7993", "email": "imsdairy9600@gmail.com", "rm": "2.5 – 3.0", "lat": 41.4461, "lng": -85.9968},
+  {"state": "Indiana", "rank": 8, "name": "McGuire Farms", "contact": "Jeff Mcguire", "city": "Boonville", "county": "Warrick County", "acres": 1488, "dairy": false, "phone": "812-568-6496", "email": "", "rm": "3.5 – 4.5", "lat": 38.0466, "lng": -87.291},
+  {"state": "Indiana", "rank": 9, "name": "KLEMP ORGANIC LLC", "contact": "Andy Klemp", "city": "Valparaiso", "county": "Jasper County", "acres": 1465, "dairy": false, "phone": "219-617-8119", "email": "andy@klemporganic.com", "rm": "2.5 – 3.5", "lat": 41.4798, "lng": -87.0523},
+  {"state": "Indiana", "rank": 10, "name": "MEMERING FARMS LLC.", "contact": "John Memering", "city": "Washington", "county": "Daviess County", "acres": 1327, "dairy": false, "phone": "812-254-8170", "email": "memeringjohn@gmail.com", "rm": "3.5 – 4.5", "lat": 38.6582, "lng": -87.1604},
+  {"state": "Indiana", "rank": 11, "name": "Mainstay Farming Partnership", "contact": "Jess Daily", "city": "Kewanna", "county": "Pulaski County", "acres": 1312, "dairy": false, "phone": "574-270-0390", "email": "", "rm": "2.5 – 3.0", "lat": 41.0193, "lng": -86.4125},
+  {"state": "Indiana", "rank": 12, "name": "Cornerstone Farms LLC - Joel Putt", "contact": "Joel Putt", "city": "Francesville", "county": "Pulaski County", "acres": 1217, "dairy": false, "phone": "219-204-0555", "email": "", "rm": "2.5 – 3.5", "lat": 40.9853, "lng": -86.8837},
+  {"state": "Indiana", "rank": 13, "name": "CHARLES T FORD", "contact": "Chuck Ford", "city": "Thorntown", "county": "Boone County", "acres": 1203, "dairy": false, "phone": "317-796-5362", "email": "fordfarm@hotmail.com", "rm": "3.0 – 3.5", "lat": 40.1292, "lng": -86.61},
+  {"state": "Indiana", "rank": 14, "name": "E&R FARMS LLC.", "contact": "Eldon Martin", "city": "Odon", "county": "Daviess County", "acres": 1155, "dairy": false, "phone": "812-381-2877", "email": "eldonmartin7199@gmail.com", "rm": "3.5 – 4.5", "lat": 38.8423, "lng": -86.9885},
+  {"state": "Indiana", "rank": 15, "name": "Mills Livestock Grain, LLC - Joseph Mills", "contact": "Joseph Mills", "city": "Waynetown", "county": "Montgomery County", "acres": 1103, "dairy": false, "phone": "765-299-6507", "email": "", "rm": "3.0 – 3.5", "lat": 40.088, "lng": -87.0655},
+  {"state": "Indiana", "rank": 16, "name": "Oxbo Acres, LLC", "contact": "Sara Troyer", "city": "Bluffton", "county": "Wells County", "acres": 1065, "dairy": false, "phone": "419-305-9225", "email": "saratroyer@troyerbrothers.net", "rm": "2.5 – 3.0", "lat": 40.7435, "lng": -85.1721},
+  {"state": "Indiana", "rank": 17, "name": "Foraker Farms, LLC - Galen, Stanton, Brent, and Scott Ramer", "contact": "Stanton Ramer", "city": "Goshen", "county": "", "acres": 1044, "dairy": true, "phone": "574-349-0838", "email": "", "rm": "2.5 – 3.0", "lat": 41.5739, "lng": -85.83},
+  {"state": "Indiana", "rank": 18, "name": "KELLY CHEESEWRIGHT", "contact": "Jennifer Whaley", "city": "Dana", "county": "Vermillion County", "acres": 1018, "dairy": false, "phone": "219-863-1688", "email": "jennwhaley56@gmail.com", "rm": "3.0 – 3.5", "lat": 39.8073, "lng": -87.4945},
+  {"state": "Indiana", "rank": 19, "name": "Bryan Farms, LLC", "contact": "Tim Bryan", "city": "Monroe", "county": "Adams County", "acres": 956, "dairy": false, "phone": "", "email": "", "rm": "3.0 – 3.5", "lat": 40.7451, "lng": -84.9409},
+  {"state": "Indiana", "rank": 20, "name": "CHADD ALEXANDER", "contact": "Chadd Alexander", "city": "Alexandria", "county": "Madison County", "acres": 933, "dairy": false, "phone": "765-606-6892", "email": "chadd.alexander77@yahoo.com", "rm": "3.0 – 3.5", "lat": 40.263, "lng": -85.6737},
   // MISSOURI
-  {state:"Missouri",rank:1,name:"Lakeview Farms",contact:"Verlin Shrock, James Shrock",city:"Middletown",county:"Montgomery County",acres:2767,dairy:false,phone:"573-549-2231",email:"lakeviewfarms@upwardprint.com",rm:"3.5 – 4.5",lat:39.0950,lng:-91.4475},
-  {state:"Missouri",rank:2,name:"KINGSLEY BROTHERS LLC",contact:"Kiman Kingsley",city:"Miller",county:"Lawrence County",acres:2733,dairy:false,phone:"",email:"kk4north@millertel.net",rm:"4.0 – 5.0",lat:36.9317,lng:-93.8483},
-  {state:"Missouri",rank:3,name:"Wilson Feedlot, Inc.",contact:"Warren Wilson",city:"Thompson",county:"Audrain County",acres:1473,dairy:false,phone:"573-473-5930",email:"wilsonfeedlot@hughes.net",rm:"3.5 – 4.5",lat:39.1872,lng:-91.7928},
-  {state:"Missouri",rank:4,name:"Hayes Organic Farm",contact:"Robert Michael Hayes",city:"Holliday",county:"Monroe County",acres:1340,dairy:false,phone:"660-676-4454",email:"rhayes19534u@yahoo.com",rm:"3.5 – 4.0",lat:39.5014,lng:-92.1267},
-  {state:"Missouri",rank:5,name:"Daniel Shuler",contact:"Daniel Shuler",city:"Trenton",county:"Grundy County",acres:1246,dairy:false,phone:"(660) 654-1701",email:"dshuler01@hotmail.com",rm:"3.0 – 4.0",lat:40.0789,lng:-93.6166},
-  {state:"Missouri",rank:6,name:"Central Valley Farms LLC",contact:"David Idlewine",city:"Versailles",county:"Morgan County",acres:1229,dairy:false,phone:"573-355-0740",email:"idlewined@gmail.com",rm:"3.5 – 4.5",lat:38.4314,lng:-92.8410},
-  {state:"Missouri",rank:7,name:"Pleasant Valley Organics",contact:"Adam Bissell, Sara Bissell",city:"Saint Louis",county:"St. Louis area",acres:984,dairy:false,phone:"989-620-0597",email:"bisselltrucking@hotmail.com",rm:"3.5 – 4.5",lat:38.6270,lng:-90.1994},
-  {state:"Missouri",rank:8,name:"EUGENE JURGENSMEYER",contact:"Eugene Jurgensmeyer",city:"Montrose",county:"Henry County",acres:886,dairy:false,phone:"",email:"",rm:"3.5 – 4.5",lat:38.3131,lng:-93.9094},
-  {state:"Missouri",rank:9,name:"M. B. Dairy",contact:"Matthew Beery",city:"Jamesport",county:"Grundy County",acres:668,dairy:false,phone:"660-684-6930",email:"",rm:"3.0 – 4.0",lat:39.9767,lng:-93.8047},
-  {state:"Missouri",rank:10,name:"Curvin Nolt and Nolan Nolt",contact:"Curvin Nolt",city:"Hurdland",county:"Knox County",acres:665,dairy:true,phone:"(660) 397-4011",email:"",rm:"3.0 – 4.0",lat:40.1536,lng:-92.3003}
+  {"state": "Missouri", "rank": 1, "name": "KINGSLEY BROTHERS LLC", "contact": "Kiman Kingsley", "city": "Miller", "county": "Lawrence County", "acres": 4043, "dairy": false, "phone": "417-452-3831", "email": "kk4north@millertel.net", "rm": "4.0 – 5.0", "lat": 37.2151, "lng": -93.841},
+  {"state": "Missouri", "rank": 2, "name": "Lakeview Farms", "contact": "Verlin Shrock, James Shrock", "city": "Middletown", "county": "Montgomery County", "acres": 2767, "dairy": false, "phone": "573-549-2231", "email": "lakeviewfarms@upwardprint.com", "rm": "3.5 – 4.5", "lat": 39.1287, "lng": -91.4138},
+  {"state": "Missouri", "rank": 3, "name": "Wilson Family Ventures, LLC", "contact": "Kurt Wilson", "city": "Walker", "county": "Vernon County", "acres": 1558, "dairy": false, "phone": "", "email": "wilson_tire@sbcglobal.net", "rm": "3.5 – 4.5", "lat": 37.8989, "lng": -94.2151},
+  {"state": "Missouri", "rank": 4, "name": "Central Valley Farms LLC", "contact": "David Idlewine", "city": "Versailles", "county": "Morgan County", "acres": 1303, "dairy": false, "phone": "573-355-0740", "email": "idlewined@gmail.com", "rm": "3.5 – 4.5", "lat": 38.4334, "lng": -92.846},
+  {"state": "Missouri", "rank": 5, "name": "Wilson Feedlot, Inc.", "contact": "Warren Wilson", "city": "Thompson", "county": "Audrain County", "acres": 1278, "dairy": false, "phone": "573-473-5930", "email": "wilsonfeedlot@hughes.net", "rm": "3.5 – 4.5", "lat": 39.2717, "lng": -91.9998},
+  {"state": "Missouri", "rank": 6, "name": "Daniel Shuler", "contact": "Daniel Shuler", "city": "Trenton", "county": "Grundy County", "acres": 1246, "dairy": false, "phone": "660-654-1701", "email": "dshuler01@hotmail.com", "rm": "3.0 – 4.0", "lat": 40.0813, "lng": -93.6024},
+  {"state": "Missouri", "rank": 7, "name": "Pleasant Valley Organics", "contact": "Adam Bissell, Sara Bissell", "city": "Saint Louis", "county": "St. Louis area", "acres": 984, "dairy": false, "phone": "989-620-0597", "email": "pleasantvalleyorganics18@gmail.com", "rm": "3.5 – 4.5", "lat": 43.4589, "lng": -84.5624},
+  {"state": "Missouri", "rank": 8, "name": "EUGENE JURGENSMEYER", "contact": "Eugene Jurgensmeyer", "city": "Montrose", "county": "Henry County", "acres": 886, "dairy": false, "phone": "660-492-5286", "email": "", "rm": "3.5 – 4.5", "lat": 38.2586, "lng": -93.9664},
+  {"state": "Missouri", "rank": 9, "name": "Curvin Nolt and Nolan Nolt", "contact": "Curvin Nolt", "city": "Hurdland", "county": "Knox County", "acres": 667, "dairy": true, "phone": "660-397-4011", "email": "", "rm": "3.0 – 4.0", "lat": 40.1484, "lng": -92.3026},
+  {"state": "Missouri", "rank": 10, "name": "KGF LLC", "contact": "Kyle Geib", "city": "Maitland", "county": "Holt County", "acres": 640, "dairy": false, "phone": "660-935-2298", "email": "kgeib@nwmo.net", "rm": "3.0 – 4.0", "lat": 40.2021, "lng": -95.0779},
+  {"state": "Missouri", "rank": 11, "name": "M. B. Dairy", "contact": "Matthew Beery", "city": "Jamesport", "county": "Grundy County", "acres": 628, "dairy": true, "phone": "660-684-6930", "email": "", "rm": "3.0 – 4.0", "lat": 39.9746, "lng": -93.8026},
+  {"state": "Missouri", "rank": 12, "name": "Lavern H Ramer", "contact": "Lavern H Ramer", "city": "Arbela", "county": "Scotland County", "acres": 619, "dairy": false, "phone": "", "email": "", "rm": "3.0 – 4.0", "lat": 40.4631, "lng": -92.0156},
+  {"state": "Missouri", "rank": 13, "name": "Willow Tree Farms", "contact": "Samuel, Kimberly Knaus", "city": "Knob Noster", "county": "Johnson County", "acres": 617, "dairy": false, "phone": "660-441-7405", "email": "", "rm": "3.5 – 4.5", "lat": 38.7673, "lng": -93.5636},
+  {"state": "Missouri", "rank": 14, "name": "KURTZ BROTHERS FARM LLC.", "contact": "Clayton Miles", "city": "Oregon", "county": "Holt County", "acres": 610, "dairy": false, "phone": "816-676-8339", "email": "claytonkurtz5@gmail.com", "rm": "3.0 – 4.0", "lat": 39.9861, "lng": -95.1433},
+  {"state": "Missouri", "rank": 15, "name": "PAUL SCHNEIDER DBA SCHNEIDER FARMS", "contact": "Paul Schneider", "city": "Walker", "county": "Vernon County", "acres": 595, "dairy": false, "phone": "417-684-1460", "email": "schneiderfarms01@gmail.com", "rm": "3.5 – 4.5", "lat": 37.8989, "lng": -94.2471},
+  {"state": "Missouri", "rank": 16, "name": "DAVID MUNSTERMAN", "contact": "David Munsterman", "city": "Montrose", "county": "Henry County", "acres": 591, "dairy": false, "phone": "660-679-1454", "email": "farm_on@yahoo.com", "rm": "3.5 – 4.5", "lat": 38.2586, "lng": -93.9984},
+  {"state": "Missouri", "rank": 17, "name": "Hayes Organic Farm", "contact": "R Michael Hayes", "city": "Holliday", "county": "Monroe County", "acres": 581, "dairy": false, "phone": "660-676-4454", "email": "rhayes19534u@yahoo.com", "rm": "3.5 – 4.0", "lat": 39.4919, "lng": -92.1343},
+  {"state": "Missouri", "rank": 18, "name": "Mervin & Ella Shrock", "contact": "Mervin Schrock", "city": "Vandalia", "county": "Audrain County", "acres": 577, "dairy": false, "phone": "573-253-6270", "email": "", "rm": "3.5 – 4.5", "lat": 39.3081, "lng": -91.4895},
+  {"state": "Missouri", "rank": 19, "name": "Willie E Shrock - Willie Schrock Farms", "contact": "Willie Shrock", "city": "Buffalo", "county": "Dallas County", "acres": 534, "dairy": false, "phone": "", "email": "", "rm": "3.5 – 4.5", "lat": 37.6452, "lng": -93.0966},
+  {"state": "Missouri", "rank": 20, "name": "SB FARM LLC.", "contact": "Stetson Boggs", "city": "Reeds", "county": "Jasper County", "acres": 523, "dairy": false, "phone": "417-359-6453", "email": "sbfarm14@gmail.com", "rm": "4.0 – 5.0", "lat": 37.1165, "lng": -94.1682},
+  // MINNESOTA
+  {"state": "Minnesota", "rank": 1, "name": "Earl Pederson", "contact": "Earl Pederson", "city": "Bejou", "county": "Norman County", "acres": 10059, "dairy": false, "phone": "218-790-4106", "email": "", "rm": "0.5 – 1.0", "lat": 47.4429, "lng": -95.9727},
+  {"state": "Minnesota", "rank": 2, "name": "Organic GATHerings", "contact": "Mark Gath", "city": "LuVerne", "county": "Rock County", "acres": 6063, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 43.6536, "lng": -96.2151},
+  {"state": "Minnesota", "rank": 3, "name": "Ufer Farms Organics, LLC", "contact": "John Ufer", "city": "Truman", "county": "Martin County", "acres": 4508, "dairy": false, "phone": "507-236-6180", "email": "johnufer@yahoo.com", "rm": "2.0 – 2.5", "lat": 43.8279, "lng": -94.4366},
+  {"state": "Minnesota", "rank": 4, "name": "Fitzgerald Organics LLC", "contact": "Joe Fitzgerald", "city": "Glencoe", "county": "McLeod County", "acres": 2368, "dairy": false, "phone": "320-583-9473", "email": "farmfitz4@gmail.com", "rm": "1.5 – 2.0", "lat": 44.7696, "lng": -94.151},
+  {"state": "Minnesota", "rank": 5, "name": "Century Farm Organics LLC", "contact": "Jerry Matzner", "city": "Clarkfield", "county": "Yellow Medicine County", "acres": 2137, "dairy": false, "phone": "", "email": "", "rm": "1.5 – 2.0", "lat": 44.7903, "lng": -95.8076},
+  {"state": "Minnesota", "rank": 6, "name": "Lynn Brakke Organic Farms", "contact": "Lynn Brakke", "city": "Moorhead", "county": "Clay County", "acres": 2056, "dairy": false, "phone": "701-729-1220", "email": "lbrakke@aol.com", "rm": "0.5 – 1.0", "lat": 46.8647, "lng": -96.7446},
+  {"state": "Minnesota", "rank": 7, "name": "Johnson Family Farms / Oluf, Clifford, or Jacob Johnson", "contact": "Oluf Johnson", "city": "Paynesville", "county": "Meeker County", "acres": 1798, "dairy": false, "phone": "320-309-5346", "email": "", "rm": "1.5 – 2.0", "lat": 45.3785, "lng": -94.7216},
+  {"state": "Minnesota", "rank": 8, "name": "POSSIN ORGANICS LLC.", "contact": "Mike Possin", "city": "New Richland", "county": "Waseca County", "acres": 1739, "dairy": false, "phone": "507-317-9317", "email": "mikepossin@yahoo.com", "rm": "2.0 – 2.5", "lat": 43.8939, "lng": -93.4939},
+  {"state": "Minnesota", "rank": 9, "name": "Jared & Sandy Huwe", "contact": "Jared Huwe", "city": "New York Mills", "county": "Otter Tail County", "acres": 1712, "dairy": false, "phone": "218-639-6666", "email": "jhuwe@arvig.net", "rm": "0.5 – 1.0", "lat": 46.5196, "lng": -95.3728},
+  {"state": "Minnesota", "rank": 10, "name": "Anhalt Farms / Mike Anhalt", "contact": "Mike Anhalt", "city": "Canby", "county": "Lac qui Parle County", "acres": 1648, "dairy": false, "phone": "507-277-5791", "email": "", "rm": "1.5 – 2.0", "lat": 44.7161, "lng": -96.2698},
+  {"state": "Minnesota", "rank": 11, "name": "Luke Alan Stevens", "contact": "Luke Alan Stevens", "city": "Hazel Run", "county": "Yellow Medicine County", "acres": 1612, "dairy": false, "phone": "320-226-6550", "email": "stevens-211@live.com", "rm": "1.5 – 2.0", "lat": 44.7484, "lng": -95.7165},
+  {"state": "Minnesota", "rank": 12, "name": "Zorro Organics DBA Rookie Farmers Organics", "contact": "Ben Fox", "city": "South Haven", "county": "Stearns County", "acres": 1586, "dairy": false, "phone": "", "email": "", "rm": "1.5 – 2.0", "lat": 45.2927, "lng": -94.2174},
+  {"state": "Minnesota", "rank": 13, "name": "Tim Anderson - Anderson Farm", "contact": "Timothy Anderson", "city": "Evansville", "county": "Douglas County", "acres": 1523, "dairy": true, "phone": "", "email": "naomijlarson@gmail.com", "rm": "1.0 – 1.5", "lat": 46.006, "lng": -95.688},
+  {"state": "Minnesota", "rank": 14, "name": "Schneider Farms / Michael Schneider", "contact": "Michael Schneider", "city": "Sacred Heart", "county": "Renville County", "acres": 1504, "dairy": true, "phone": "320-212-7327", "email": "milkman24_7@hotmail.com", "rm": "1.5 – 2.0", "lat": 44.7817, "lng": -95.3507},
+  {"state": "Minnesota", "rank": 15, "name": "Benjamin Organics LLC", "contact": "Clayton Benjamin", "city": "Park Rapids", "county": "Hubbard County", "acres": 1481, "dairy": false, "phone": "218-255-2343", "email": "claytonbenjamin93@gmail.com", "rm": "0.5 – 1.0", "lat": 46.9164, "lng": -95.0419},
+  {"state": "Minnesota", "rank": 16, "name": "Sno Pac Farms, LLC", "contact": "Peter Gengler", "city": "Caledonia", "county": "Houston County", "acres": 1428, "dairy": false, "phone": "507-725-5281", "email": "farms@snopac.com", "rm": "2.0 – 2.5", "lat": 43.6341, "lng": -91.5004},
+  {"state": "Minnesota", "rank": 17, "name": "Nathan Pike", "contact": "Nathan Pike", "city": "Park Rapids", "county": "Hubbard County", "acres": 1422, "dairy": false, "phone": "218-820-9225", "email": "pikefarms@gmail.com", "rm": "0.5 – 1.0", "lat": 46.9164, "lng": -95.0739},
+  {"state": "Minnesota", "rank": 18, "name": "Jirik Farm LLC", "contact": "Joseph Jirik", "city": "Kilkenny", "county": "Rice County", "acres": 1375, "dairy": false, "phone": "507-330-0107", "email": "joe.jirik24@gmail.com", "rm": "2.0 – 2.5", "lat": 44.3152, "lng": -93.574},
+  {"state": "Minnesota", "rank": 19, "name": "Joe Borgerding Farm", "contact": "Joe Borgerding", "city": "Belgrade", "county": "Stearns County", "acres": 1318, "dairy": false, "phone": "320-248-9340", "email": "joe_borgerding@outlook.com", "rm": "1.5 – 2.0", "lat": 45.4506, "lng": -94.9998},
+  {"state": "Minnesota", "rank": 20, "name": "Robin & Karen Brekken Farm Partnership", "contact": "Robin Brekken", "city": "Crookston", "county": "", "acres": 1297, "dairy": false, "phone": "", "email": "", "rm": "0.0 – 0.5", "lat": 47.7747, "lng": -96.6064},
+  // WISCONSIN
+  {"state": "Wisconsin", "rank": 1, "name": "Wilson Brothers LLC.", "contact": "Chris Wilson", "city": "Cuba City", "county": "Lafayette County", "acres": 3585, "dairy": true, "phone": "608-778-0353", "email": "wilsonorganicfarms@gmail.com", "rm": "2.0 – 2.5", "lat": 42.6036, "lng": -90.4158},
+  {"state": "Wisconsin", "rank": 2, "name": "Kling Farms", "contact": "Nathan Kling", "city": "Taylor", "county": "Jackson County", "acres": 2036, "dairy": true, "phone": "715-299-4405", "email": "nathankling@centurytel.net", "rm": "2.0 – 2.5", "lat": 44.3217, "lng": -91.1045},
+  {"state": "Wisconsin", "rank": 3, "name": "R & G Miller & Sons, Inc.", "contact": "Patrick Maier", "city": "Columbus", "county": "Dane County", "acres": 1556, "dairy": true, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 43.3368, "lng": -89.03},
+  {"state": "Wisconsin", "rank": 4, "name": "Wojciehowski Brothers Farms", "contact": "Dennis Wojciehowski", "city": "Porterfield", "county": "Marinette County", "acres": 1502, "dairy": true, "phone": "715-938-4403", "email": "wojciehowskifarm@hotmail.com", "rm": "1.5 – 2.0", "lat": 45.1934, "lng": -87.8388},
+  {"state": "Wisconsin", "rank": 5, "name": "HBI Organics, LLC", "contact": "Michael Kaltenberg", "city": "Madison", "county": "Dane County", "acres": 1391, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 43.0878, "lng": -89.4299},
+  {"state": "Wisconsin", "rank": 6, "name": "W. Hughes Farms, G.P. DBA Whilden and Randy Hughes", "contact": "Whilden Hughes", "city": "Janesville", "county": "Rock County", "acres": 1360, "dairy": false, "phone": "608-359-1800", "email": "whildenvi@gmail.com", "rm": "2.0 – 2.5", "lat": 42.6847, "lng": -89.0132},
+  {"state": "Wisconsin", "rank": 7, "name": "Seibels Organic Dairy, LLC - Adam Seibel", "contact": "Adam Seibel", "city": "Bloomer", "county": "", "acres": 1326, "dairy": true, "phone": "715-933-2494", "email": "", "rm": "1.5 – 2.0", "lat": 45.1028, "lng": -91.4915},
+  {"state": "Wisconsin", "rank": 8, "name": "Wedig Organic Farms, LLC", "contact": "Craig Wedig", "city": "Cuba City", "county": "Lafayette County", "acres": 1268, "dairy": true, "phone": "608-778-0439", "email": "wedigorganicfarms@yahoo.com", "rm": "2.0 – 2.5", "lat": 42.6036, "lng": -90.4478},
+  {"state": "Wisconsin", "rank": 9, "name": "Doudlah Farms, LLC (DBA Doudlah Farms Organics, LLC)", "contact": "Mark Doudlah", "city": "Evansville", "county": "Rock County", "acres": 1260, "dairy": false, "phone": "608-490-0925", "email": "mark.r.doudlah@gmail.com", "rm": "2.0 – 2.5", "lat": 42.7781, "lng": -89.296},
+  {"state": "Wisconsin", "rank": 10, "name": "Dillon Zdroik - Dillon Zdroik", "contact": "Dillon Zdroik", "city": "Rosholt", "county": "Portage County", "acres": 1217, "dairy": false, "phone": "", "email": "", "rm": "1.5 – 2.0", "lat": 44.6302, "lng": -89.3052},
+  {"state": "Wisconsin", "rank": 11, "name": "Nicholas Zimmer - Otter Creek Organic Farms", "contact": "Nicholas Zimmer", "city": "Avoca", "county": "Iowa County", "acres": 1145, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 43.1877, "lng": -90.3263},
+  {"state": "Wisconsin", "rank": 12, "name": "Thull Farms, LLC", "contact": "Randy Thull", "city": "Kewaskum", "county": "", "acres": 1134, "dairy": false, "phone": "262-483-8204", "email": "randythull@gmail.com", "rm": "2.0 – 2.5", "lat": 43.5176, "lng": -88.2306},
+  {"state": "Wisconsin", "rank": 13, "name": "Ideker Brothers Farm, LLC", "contact": "James Ideker", "city": "Taylor", "county": "Jackson County", "acres": 1112, "dairy": true, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 44.3217, "lng": -91.1365},
+  {"state": "Wisconsin", "rank": 14, "name": "Pascal D'Huyvetter - Pascal D'Huyvetter Farm", "contact": "Pascal D'Huyvetter", "city": "Fairchild", "county": "Jackson County", "acres": 1098, "dairy": true, "phone": "", "email": "donnadh85@gmail.com", "rm": "1.5 – 2.0", "lat": 44.6052, "lng": -90.9567},
+  {"state": "Wisconsin", "rank": 15, "name": "Ulrich Dairy Farms, LLC", "contact": "Mark Ulrich", "city": "Gleason", "county": "Lincoln County", "acres": 1082, "dairy": true, "phone": "715-218-7150", "email": "joshulrich97@norcell.us", "rm": "1.5 – 2.0", "lat": 45.3605, "lng": -89.4382},
+  {"state": "Wisconsin", "rank": 16, "name": "James Keller - Keller Family Farm", "contact": "James Keller", "city": "Deerbrook", "county": "Langlade County", "acres": 1058, "dairy": true, "phone": "", "email": "", "rm": "1.5 – 2.0", "lat": 45.2867, "lng": -89.1923},
+  {"state": "Wisconsin", "rank": 17, "name": "Lakeland Organics, LLC", "contact": "Jesse Niggemann", "city": "Colfax", "county": "Dunn County", "acres": 1002, "dairy": false, "phone": "", "email": "", "rm": "1.5 – 2.0", "lat": 44.997, "lng": -91.7255},
+  {"state": "Wisconsin", "rank": 18, "name": "Stahl Acres", "contact": "Jacob Stahl", "city": "Luxemburg", "county": "Kewaunee County", "acres": 983, "dairy": false, "phone": "920-621-2801", "email": "", "rm": "1.5 – 2.0", "lat": 44.5447, "lng": -87.7066},
+  {"state": "Wisconsin", "rank": 19, "name": "J & N Halama, Inc.", "contact": "Jim Halama", "city": "Independence", "county": "Trempealeau County", "acres": 944, "dairy": true, "phone": "", "email": "nickjhalama1997@gmail.com", "rm": "2.0 – 2.5", "lat": 44.3098, "lng": -91.4207},
+  {"state": "Wisconsin", "rank": 20, "name": "Phoenix Farm, LLC", "contact": "Nathan Johnstad", "city": "South Range", "county": "Douglas County", "acres": 926, "dairy": true, "phone": "", "email": "", "rm": "0.5 – 1.0", "lat": 46.5655, "lng": -91.9428},
+  // NEBRASKA
+  {"state": "Nebraska", "rank": 1, "name": "North America Organics, LLC", "contact": "Jeremy Hoefer", "city": "Bartlett", "county": "Wheeler County", "acres": 10136, "dairy": false, "phone": "402-843-8328", "email": "", "rm": "2.5 – 3.0", "lat": 41.8839, "lng": -98.5526},
+  {"state": "Nebraska", "rank": 2, "name": "Danielski Harvesting and Farming DBA Valentine Farms", "contact": "Chris Danielski", "city": "Valentine", "county": "Cherry County", "acres": 7394, "dairy": false, "phone": "402-376-3039", "email": "chris@danielskifarms.com", "rm": "2.0 – 2.5", "lat": 42.8755, "lng": -100.5311},
+  {"state": "Nebraska", "rank": 3, "name": "Merna Valley Ag dba Merna Valley Organic", "contact": "Roger Safranek", "city": "Merna", "county": "Custer County", "acres": 4210, "dairy": false, "phone": "308-643-2590", "email": "rogersafranek@gmail.com", "rm": "3.0 – 3.5", "lat": 41.4852, "lng": -99.7611},
+  {"state": "Nebraska", "rank": 4, "name": "Nebraska Farm Products, Inc.", "contact": "Matt Burkholder", "city": "Cozad", "county": "Dawson County", "acres": 3489, "dairy": false, "phone": "308-784-2115", "email": "mattburk@cozadtel.net", "rm": "3.0 – 3.5", "lat": 40.8613, "lng": -99.9704},
+  {"state": "Nebraska", "rank": 5, "name": "BURKEY LLC.", "contact": "Logan Sheets", "city": "Dorchester", "county": "Seward County", "acres": 3308, "dairy": false, "phone": "308-529-3963", "email": "logan@burkeyfarms.com", "rm": "3.0 – 3.5", "lat": 40.648, "lng": -97.1154},
+  {"state": "Nebraska", "rank": 6, "name": "Weeks Family Farms", "contact": "Ryan Weeks", "city": "Juniata", "county": "Adams County", "acres": 2998, "dairy": false, "phone": "", "email": "", "rm": "3.0 – 3.5", "lat": 40.5902, "lng": -98.507},
+  {"state": "Nebraska", "rank": 7, "name": "Knopik Farms - Tom Knopik", "contact": "Tom Knopik", "city": "Fullerton", "county": "", "acres": 2507, "dairy": false, "phone": "308-550-0263", "email": "gail.knopik@gmail.com", "rm": "3.0 – 3.5", "lat": 41.365, "lng": -97.9723},
+  {"state": "Nebraska", "rank": 8, "name": "Raikes Organic Farms LLC", "contact": "Justin Raikes", "city": "Ashland", "county": "Saunders County", "acres": 2463, "dairy": false, "phone": "", "email": "", "rm": "3.0 – 3.5", "lat": 41.0399, "lng": -96.3725},
+  {"state": "Nebraska", "rank": 9, "name": "Eric & Steph Maaske, GP", "contact": "Eric Maaske", "city": "Edison", "county": "Gosper County", "acres": 2396, "dairy": false, "phone": "", "email": "", "rm": "3.5 – 4.0", "lat": 40.2792, "lng": -99.7758},
+  {"state": "Nebraska", "rank": 10, "name": "Bar U Farms, LLC", "contact": "Jeremy Hoefer", "city": "Elgin", "county": "Antelope County", "acres": 2235, "dairy": false, "phone": "402-843-8328", "email": "", "rm": "2.5 – 3.0", "lat": 41.9831, "lng": -98.0828},
+  {"state": "Nebraska", "rank": 11, "name": "Kyle Schwarting", "contact": "Kyle Schwarting", "city": "Cersco", "county": "Lancaster County", "acres": 1968, "dairy": false, "phone": "", "email": "", "rm": "3.0 – 3.5", "lat": 41.0537, "lng": -96.6578},
+  {"state": "Nebraska", "rank": 12, "name": "Cyclone Farms, Inc.", "contact": "Amy Bruch", "city": "Waco", "county": "York County", "acres": 1855, "dairy": false, "phone": "", "email": "", "rm": "3.0 – 3.5", "lat": 40.897, "lng": -97.4617},
+  {"state": "Nebraska", "rank": 13, "name": "Koinzan Organics, LLC", "contact": "Michelle Witt Moore", "city": "Valentine", "county": "Cherry County", "acres": 1850, "dairy": false, "phone": "402-376-2996", "email": "", "rm": "2.0 – 2.5", "lat": 42.8755, "lng": -100.5631},
+  {"state": "Nebraska", "rank": 14, "name": "CB Ag LLC", "contact": "Kyle McGinnis", "city": "Stanton", "county": "Washington County", "acres": 1715, "dairy": false, "phone": "", "email": "", "rm": "2.5 – 3.0", "lat": 41.948, "lng": -97.2123},
+  {"state": "Nebraska", "rank": 15, "name": "Magarin Farms LLC", "contact": "Brian Magarin", "city": "Holstein", "county": "Adams County", "acres": 1502, "dairy": false, "phone": "402-460-6416", "email": "", "rm": "3.5 – 4.0", "lat": 40.4652, "lng": -98.651},
+  {"state": "Nebraska", "rank": 16, "name": "Rodney Nagorski", "contact": "Rodney Nagorski", "city": "Comstock", "county": "Valley County", "acres": 1502, "dairy": false, "phone": "", "email": "", "rm": "2.5 – 3.0", "lat": 41.5572, "lng": -99.243},
+  {"state": "Nebraska", "rank": 17, "name": "Jordan Overturf", "contact": "Jordan Overturf", "city": "Edgar", "county": "Clay County", "acres": 1479, "dairy": false, "phone": "402-224-0420", "email": "", "rm": "3.5 – 4.0", "lat": 40.3683, "lng": -97.971},
+  {"state": "Nebraska", "rank": 18, "name": "Luther Family Farms GP", "contact": "Pat Luther", "city": "Overton", "county": "Dawson County", "acres": 1437, "dairy": false, "phone": "", "email": "", "rm": "3.0 – 3.5", "lat": 40.7406, "lng": -99.5374},
+  {"state": "Nebraska", "rank": 19, "name": "Capital K Farms Inc.", "contact": "Justin Kinnan", "city": "Cozad", "county": "Dawson County", "acres": 1411, "dairy": false, "phone": "308-325-2701", "email": "kinnanjustin@gmail.com", "rm": "3.0 – 3.5", "lat": 40.8613, "lng": -100.0024},
+  {"state": "Nebraska", "rank": 20, "name": "Phillip J Perrie", "contact": "Phillip Perrie", "city": "Minden", "county": "", "acres": 1319, "dairy": false, "phone": "308-830-1198", "email": "", "rm": "3.5 – 4.0", "lat": 40.4982, "lng": -98.967},
+  // SOUTH DAKOTA
+  {"state": "South Dakota", "rank": 1, "name": "Koskan's", "contact": "John Koskan", "city": "Wood", "county": "Mellette County", "acres": 13535, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 43.4971, "lng": -100.4802},
+  {"state": "South Dakota", "rank": 2, "name": "Charlie Johnson, Allan Johnson, Kevin Johnson, & Jordan Johnson", "contact": "Charlie Johnson", "city": "Madison", "county": "Lake County", "acres": 2066, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 44.0062, "lng": -97.0925},
+  {"state": "South Dakota", "rank": 3, "name": "Gary L. Wik", "contact": "Gary Wik", "city": "Webster", "county": "Day County", "acres": 1448, "dairy": false, "phone": "605-881-3457", "email": "wikfarm3157@gmail.com", "rm": "1.5 – 2.0", "lat": 45.3366, "lng": -97.5218},
+  {"state": "South Dakota", "rank": 4, "name": "Frank Kralicek Jr.", "contact": "Frank Kralicek Jr", "city": "Yankton", "county": "Yankton County", "acres": 1413, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 42.8898, "lng": -97.3767},
+  {"state": "South Dakota", "rank": 5, "name": "Wold Farms Inc.", "contact": "Jon Wold", "city": "Revillo", "county": "Grant County", "acres": 1125, "dairy": false, "phone": "", "email": "", "rm": "1.5 – 2.0", "lat": 45.0153, "lng": -96.5711},
+  {"state": "South Dakota", "rank": 6, "name": "Jay Mehling Organic", "contact": "Jay Mehling", "city": "Wessington", "county": "Hand County", "acres": 900, "dairy": false, "phone": "605-350-8799", "email": "jsmehling@venturecomm.net", "rm": "2.0 – 2.5", "lat": 44.4551, "lng": -98.6968},
+  {"state": "South Dakota", "rank": 7, "name": "Sather Organic Farms", "contact": "John Sather", "city": "Gary", "county": "Jerauld County", "acres": 877, "dairy": false, "phone": "320-212-9951", "email": "jasather@gmail.com", "rm": "1.5 – 2.0", "lat": 44.7942, "lng": -96.4411},
+  {"state": "South Dakota", "rank": 8, "name": "Marvin Christopherson DBA Christopherson Farms Inc.", "contact": "Marvin Christopherson", "city": "New Effington", "county": "Roberts County", "acres": 781, "dairy": false, "phone": "605-637-5210", "email": "", "rm": "1.0 – 1.5", "lat": 45.8576, "lng": -96.915},
+  {"state": "South Dakota", "rank": 9, "name": "Brian Brandt", "contact": "Brian Brandt", "city": "Yankton", "county": "", "acres": 730, "dairy": false, "phone": "605-661-2473", "email": "denbrian@hotmail.com", "rm": "2.0 – 2.5", "lat": 42.9002, "lng": -97.4007},
+  {"state": "South Dakota", "rank": 10, "name": "Berrybrook Organics LLC FKA Windberry Acres, Inc.", "contact": "Will Ortman", "city": "Marion", "county": "Turner County", "acres": 671, "dairy": false, "phone": "605-925-7038", "email": "willortman@yahoo.com", "rm": "2.0 – 2.5", "lat": 43.4236, "lng": -97.2605},
+  {"state": "South Dakota", "rank": 11, "name": "Shane Martin", "contact": "Shane Martin", "city": "Corona", "county": "Roberts County", "acres": 614, "dairy": false, "phone": "320-260-9687", "email": "shanecm@gmail.com", "rm": "1.5 – 2.0", "lat": 45.3352, "lng": -96.7646},
+  {"state": "South Dakota", "rank": 12, "name": "Renner Family Farms", "contact": "Daniel Haugaard", "city": "Sioux Falls", "county": "Minnehaha County", "acres": 559, "dairy": false, "phone": "605-941-1423", "email": "d.haugaard@yahoo.com", "rm": "2.0 – 2.5", "lat": 43.5407, "lng": -96.732},
+  {"state": "South Dakota", "rank": 13, "name": "Aaron & Kirstin Johnson", "contact": "Aaron Johnson", "city": "Madison", "county": "Lake County", "acres": 558, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 44.0062, "lng": -97.1245},
+  {"state": "South Dakota", "rank": 14, "name": "Francis Bermel", "contact": "Kim Dykman", "city": "Yankton", "county": "Yankton County", "acres": 497, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 42.8794, "lng": -97.4007},
+  {"state": "South Dakota", "rank": 15, "name": "William & Jamie Meyer", "contact": "William Meyer", "city": "Big Stone City", "county": "Grant County", "acres": 474, "dairy": false, "phone": "", "email": "", "rm": "1.5 – 2.0", "lat": 45.3087, "lng": -96.4726},
+  {"state": "South Dakota", "rank": 16, "name": "Sather Organic Farms", "contact": "Ezekial Sather", "city": "Gary", "county": "", "acres": 453, "dairy": false, "phone": "320-212-1819", "email": "zeke.sather@gmail.com", "rm": "1.5 – 2.0", "lat": 44.7942, "lng": -96.4731},
+  {"state": "South Dakota", "rank": 17, "name": "Tim Trooien", "contact": "Tim Trooien", "city": "White", "county": "Brookings County", "acres": 428, "dairy": false, "phone": "605-695-6821", "email": "trauto@itctel.com", "rm": "2.0 – 2.5", "lat": 44.4359, "lng": -96.646},
+  {"state": "South Dakota", "rank": 18, "name": "Russell Tesch", "contact": "Russell Tesch", "city": "Estelline", "county": "Hamlin County", "acres": 425, "dairy": false, "phone": "605-873-2257, Cell 605-520-1190", "email": "", "rm": "1.5 – 2.0", "lat": 44.5768, "lng": -96.9011},
+  {"state": "South Dakota", "rank": 19, "name": "Tim Hansman", "contact": "Tim Hansman", "city": "Garretson", "county": "Minnehaha County", "acres": 403, "dairy": false, "phone": "605-594-6636", "email": "", "rm": "2.0 – 2.5", "lat": 43.7148, "lng": -96.5033},
+  {"state": "South Dakota", "rank": 20, "name": "Paul A. Wiebelhaus", "contact": "Paul Wiebelhaus", "city": "Wagner", "county": "Charles Mix County", "acres": 333, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 43.0769, "lng": -98.2914},
+  // KANSAS
+  {"state": "Kansas", "rank": 1, "name": "Timothy Baalman", "contact": "Timothy Baalman", "city": "Grinnell", "county": "Sheridan County", "acres": 2632, "dairy": false, "phone": "785-953-7154", "email": "tbaalman@st-tel.net", "rm": "3.5 – 4.5", "lat": 39.1266, "lng": -100.6311},
+  {"state": "Kansas", "rank": 2, "name": "RICK BOLLER", "contact": "Rick Boller", "city": "Lebanon", "county": "Smith County", "acres": 890, "dairy": false, "phone": "785-389-2073", "email": "", "rm": "3.5 – 4.0", "lat": 39.8102, "lng": -98.5573},
+  {"state": "Kansas", "rank": 3, "name": "BRANDON LALLEMAND", "contact": "Brandon Lallemand", "city": "Frontenac", "county": "Crawford County", "acres": 843, "dairy": false, "phone": "620-249-8883", "email": "brandonlallemand@hotmail.com", "rm": "4.0 – 5.0", "lat": 37.4588, "lng": -94.7008},
+  {"state": "Kansas", "rank": 4, "name": "Brayden Carlgren", "contact": "Brayden Carlgren", "city": "Scandia", "county": "Republic County", "acres": 827, "dairy": false, "phone": "", "email": "braydencarlgren@gmail.com", "rm": "3.5 – 4.0", "lat": 39.7969, "lng": -97.784},
+  {"state": "Kansas", "rank": 5, "name": "DAVID and LAUREN KREHBIEL", "contact": "David & Lauren Krehbiel", "city": "Pretty Prairie", "county": "Reno County", "acres": 750, "dairy": false, "phone": "620-546-3623", "email": "dgkrehbiel@gmail.com", "rm": "4.0 – 5.0", "lat": 37.7801, "lng": -98.0225},
+  {"state": "Kansas", "rank": 6, "name": "JOE LALLEMAND dba LALLEMAND FARMS", "contact": "Joe Lallemand", "city": "Girard", "county": "Crawford County", "acres": 642, "dairy": false, "phone": "620-249-8882", "email": "", "rm": "4.0 – 5.0", "lat": 37.5089, "lng": -94.8455},
+  {"state": "Kansas", "rank": 7, "name": "Daystar Organics LLC DBA Daystar Organics", "contact": "Jesse Rottinghaus", "city": "Holton", "county": "Jackson County", "acres": 640, "dairy": false, "phone": "785-806-3135", "email": "daystarorganics@gmail.com", "rm": "3.5 – 4.5", "lat": 39.4699, "lng": -95.7326},
+  {"state": "Kansas", "rank": 8, "name": "Alba Ranch", "contact": "Jake Geiger", "city": "Robinson", "county": "Brown County", "acres": 445, "dairy": false, "phone": "785-544-6860", "email": "", "rm": "3.5 – 4.0", "lat": 39.8155, "lng": -95.4116},
+  {"state": "Kansas", "rank": 9, "name": "DAVE & JAN TURNER dba FRESH ESSENCE FARM", "contact": "Dave & Jan Turner", "city": "Stafford", "county": "Stafford County", "acres": 439, "dairy": false, "phone": "620-546-4179", "email": "turner_dave@yahoo.com", "rm": "4.0 – 5.0", "lat": 37.9624, "lng": -98.5993},
+  {"state": "Kansas", "rank": 10, "name": "ELMER LEHMANN", "contact": "Elmer Lehmann", "city": "LeRoy", "county": "Coffey County", "acres": 430, "dairy": false, "phone": "620-490-0169", "email": "orgfarmer2@gmail.com", "rm": "4.0 – 5.0", "lat": 38.086, "lng": -95.633},
+  {"state": "Kansas", "rank": 11, "name": "Blake N. Frigon DBA Frigon Farms", "contact": "Blake Frigon", "city": "Wakefield", "county": "Clay County", "acres": 418, "dairy": false, "phone": "913-908-5564", "email": "bfrigon@everestkc.net", "rm": "3.5 – 4.5", "lat": 39.2164, "lng": -97.0188},
+  {"state": "Kansas", "rank": 12, "name": "Pines International", "contact": "Jeffrey Dennis", "city": "Lawrence", "county": "Douglas County", "acres": 374, "dairy": false, "phone": "785-312-1421", "email": "jdennis@wheatgrass.com", "rm": "3.5 – 4.5", "lat": 38.96, "lng": -95.2629},
+  {"state": "Kansas", "rank": 13, "name": "Reznicek Farm", "contact": "Edward Reznicek", "city": "Goff", "county": "Nemaha County", "acres": 318, "dairy": false, "phone": "785-939-2032", "email": "edwardreznicek@gmail.com", "rm": "3.5 – 4.0", "lat": 39.6641, "lng": -95.9318},
+  {"state": "Kansas", "rank": 14, "name": "Jacob Koehn", "contact": "Jake Koehn", "city": "Galva", "county": "McPherson County", "acres": 300, "dairy": false, "phone": "620-654-2840", "email": "jakekoehn@gmail.com", "rm": "4.0 – 5.0", "lat": 38.3836, "lng": -97.5221},
+  {"state": "Kansas", "rank": 15, "name": "GLENDON L. ROPP", "contact": "Glendon Ropp", "city": "Hutchinson", "county": "Reno County", "acres": 299, "dairy": false, "phone": "620-669-9603", "email": "", "rm": "4.0 – 5.0", "lat": 38.0673, "lng": -97.8935},
+  {"state": "Kansas", "rank": 16, "name": "LEWAG TRUST", "contact": "Pat Lewis", "city": "Thayer", "county": "Neosho County", "acres": 271, "dairy": false, "phone": "620-423-2871", "email": "lewag@wavewls.com", "rm": "4.0 – 5.0", "lat": 37.489, "lng": -95.4767},
+  {"state": "Kansas", "rank": 17, "name": "Roger Koehn", "contact": "Roger Koehn", "city": "Galva", "county": "", "acres": 270, "dairy": false, "phone": "620-654-7505", "email": "jjckoehn@gmail.com", "rm": "4.0 – 5.0", "lat": 38.3836, "lng": -97.5541},
+  {"state": "Kansas", "rank": 18, "name": "Aaron Nelson - Providence Farm", "contact": "Aaron Nelson", "city": "Ottawa", "county": "", "acres": 250, "dairy": false, "phone": "758-214-0104", "email": "", "rm": "3.5 – 4.5", "lat": 38.6001, "lng": -95.2628},
+  {"state": "Kansas", "rank": 19, "name": "NELSON SCHROCK dba SCHROCK ANGUS FARM", "contact": "Nelson Schrock", "city": "Hutchinson", "county": "Reno County", "acres": 227, "dairy": false, "phone": "620-727-5415", "email": "schrockangusfarm@gmail.com", "rm": "4.0 – 5.0", "lat": 38.0673, "lng": -97.9255},
+  {"state": "Kansas", "rank": 20, "name": "Samuel L. Miller - Miller Farms", "contact": "Sam Miller", "city": "Garnett", "county": "Anderson County", "acres": 227, "dairy": false, "phone": "785-433-3625", "email": "", "rm": "4.0 – 5.0", "lat": 38.2859, "lng": -95.2412},
+  // OHIO
+  {"state": "Ohio", "rank": 1, "name": "Woodlyn Acres Farm, LLC", "contact": "Scott Myers", "city": "Dalton", "county": "Wayne County", "acres": 2450, "dairy": false, "phone": "330-465-2248", "email": "", "rm": "3.0 – 3.5", "lat": 40.7996, "lng": -81.7037},
+  {"state": "Ohio", "rank": 2, "name": "Turnow Ventures Ltd", "contact": "Steve, Nancy Turnow", "city": "Lindsey", "county": "Sandusky County", "acres": 2019, "dairy": false, "phone": "419-283-1450", "email": "steventurnow@yahoo.com", "rm": "3.0 – 3.5", "lat": 41.4217, "lng": -83.221},
+  {"state": "Ohio", "rank": 3, "name": "Evers Acres, LLC", "contact": "Duane Evers", "city": "St. Henry", "county": "Mercer County", "acres": 1540, "dairy": false, "phone": "419-852-7457", "email": "", "rm": "3.5 – 4.0", "lat": 40.4203, "lng": -84.6315},
+  {"state": "Ohio", "rank": 4, "name": "Stollers' Organic Dairy Ltd.", "contact": "Scott Stoller", "city": "Sterling", "county": "Wayne County", "acres": 1432, "dairy": true, "phone": "330-621-3515", "email": "", "rm": "3.0 – 3.5", "lat": 40.9662, "lng": -81.8439},
+  {"state": "Ohio", "rank": 5, "name": "Bishop Family Farms LLC", "contact": "Greg Bishop", "city": "Mt Blanchard", "county": "Wyandot County", "acres": 1400, "dairy": false, "phone": "", "email": "bs1066@aol.com", "rm": "3.0 – 3.5", "lat": 40.8975, "lng": -83.5266},
+  {"state": "Ohio", "rank": 6, "name": "Daniels Dairy Farm, LLC", "contact": "Nate Daniels", "city": "Fredericktown", "county": "Knox County", "acres": 1325, "dairy": true, "phone": "740-507-0339", "email": "", "rm": "3.5 – 4.0", "lat": 40.4785, "lng": -82.5495},
+  {"state": "Ohio", "rank": 7, "name": "Hirzel Farms", "contact": "Bridget Brugess", "city": "Luckey", "county": "Wood County", "acres": 1231, "dairy": false, "phone": "419-491-4436", "email": "bburgess@hirzel.com", "rm": "3.0 – 3.5", "lat": 41.4519, "lng": -83.4829},
+  {"state": "Ohio", "rank": 8, "name": "Veatch Farms LLC", "contact": "Stuart Veatch", "city": "Gambier", "county": "Knox County", "acres": 1193, "dairy": false, "phone": "740-627-1007", "email": "stuart.veatch@yahoo.com", "rm": "3.5 – 4.0", "lat": 40.3762, "lng": -82.3946},
+  {"state": "Ohio", "rank": 9, "name": "C & A Deloye Farms", "contact": "Chris DeLoye", "city": "Clarksburg", "county": "Ross County", "acres": 1155, "dairy": true, "phone": "937-538-7222", "email": "", "rm": "3.5 – 4.0", "lat": 39.5058, "lng": -83.1543},
+  {"state": "Ohio", "rank": 10, "name": "Winner Organics", "contact": "Alan & Renee Winner", "city": "DeGraff", "county": "", "acres": 1025, "dairy": true, "phone": "937-585-4566", "email": "realwinnerfarms@gmail.com", "rm": "3.5 – 4.0", "lat": 40.3096, "lng": -83.9132},
+  {"state": "Ohio", "rank": 11, "name": "Next Gen Organic Farms, LLC", "contact": "Marty and Levi Haselman", "city": "Leipsic", "county": "Putnam County", "acres": 1005, "dairy": false, "phone": "419-615-0237", "email": "", "rm": "3.0 – 3.5", "lat": 41.1131, "lng": -83.9676},
+  {"state": "Ohio", "rank": 12, "name": "Logan Reese", "contact": "Logan Reese", "city": "Montpelier", "county": "Williams County", "acres": 936, "dairy": false, "phone": "419-551-4538", "email": "", "rm": "2.5 – 3.0", "lat": 41.5842, "lng": -84.5916},
+  {"state": "Ohio", "rank": 13, "name": "Daren Filbrun and Kenton Filbrun", "contact": "Daren Filbrun", "city": "West Alexandria", "county": "Preble County", "acres": 922, "dairy": false, "phone": "937-608-2950", "email": "", "rm": "3.5 – 4.0", "lat": 39.7451, "lng": -84.5361},
+  {"state": "Ohio", "rank": 14, "name": "Generations Family Farm LLC", "contact": "Chad Richer Eric Richer", "city": "Wauseon", "county": "Fulton County", "acres": 862, "dairy": false, "phone": "419-572-1530", "email": "", "rm": "2.5 – 3.0", "lat": 41.5534, "lng": -84.1401},
+  {"state": "Ohio", "rank": 15, "name": "Paul Falter", "contact": "Paul Falter", "city": "Bellevue", "county": "Huron County", "acres": 786, "dairy": false, "phone": "419-217-0382", "email": "", "rm": "3.0 – 3.5", "lat": 41.2741, "lng": -82.8399},
+  {"state": "Ohio", "rank": 16, "name": "Owen Miller", "contact": "Owen Miller", "city": "Warsaw", "county": "Coshocton County", "acres": 784, "dairy": false, "phone": "740-824-3248", "email": "", "rm": "3.5 – 4.0", "lat": 40.3356, "lng": -82.001},
+  {"state": "Ohio", "rank": 17, "name": "H & J Farms, LLC", "contact": "Jonathon J, Herman Kramer, Stephen & Teresa Tyson", "city": "London", "county": "Madison County", "acres": 726, "dairy": false, "phone": "614-506-9365", "email": "jonkramer2014@gmail.com", "rm": "3.5 – 4.0", "lat": 39.8928, "lng": -83.4389},
+  {"state": "Ohio", "rank": 18, "name": "David Harms - Harms Farm", "contact": "David Harms", "city": "Brookville", "county": "", "acres": 709, "dairy": false, "phone": "937-776-8407", "email": "dharmsfarms@gmail.com", "rm": "3.5 – 4.0", "lat": 39.8395, "lng": -84.4173},
+  {"state": "Ohio", "rank": 19, "name": "Timberlane Organic Farms, LLC", "contact": "Jefferson & Elijah Dean", "city": "Clyde", "county": "", "acres": 701, "dairy": false, "phone": "419-603-8064", "email": "", "rm": "3.0 – 3.5", "lat": 41.3036, "lng": -82.9794},
+  {"state": "Ohio", "rank": 20, "name": "Miller Heritage Farms, Inc.", "contact": "Lonnie J. Miller", "city": "Plain City", "county": "Madison County", "acres": 685, "dairy": false, "phone": "614-270-4716", "email": "", "rm": "3.5 – 4.0", "lat": 40.1075, "lng": -83.2736},
+  // MICHIGAN
+  {"state": "Michigan", "rank": 1, "name": "Bebow Farms", "contact": "Andrew, Seth Bebow", "city": "St Louis", "county": "Gratiot County", "acres": 4606, "dairy": false, "phone": "989-763-6023", "email": "bebow15@yahoo.com", "rm": "2.0 – 2.5", "lat": 43.4589, "lng": -84.5944},
+  {"state": "Michigan", "rank": 2, "name": "Ewald Farms Inc", "contact": "Steve, Dana, Luke Ewald. Lauren Keiser", "city": "Unionville", "county": "Tuscola County", "acres": 3116, "dairy": false, "phone": "989-550-8670", "email": "ewaldfarms@gmail.com", "rm": "2.0 – 2.5", "lat": 43.6535, "lng": -83.4511},
+  {"state": "Michigan", "rank": 3, "name": "Clearwater Farms Inc.", "contact": "Kevin Findlay", "city": "Caro", "county": "Tuscola County", "acres": 2606, "dairy": false, "phone": "989-670-8282", "email": "kevinbfindlay@gmail.com", "rm": "2.0 – 2.5", "lat": 43.4893, "lng": -83.3857},
+  {"state": "Michigan", "rank": 4, "name": "Muska Farms LLC", "contact": "Steven Muska", "city": "Cass City", "county": "Tuscola County", "acres": 2420, "dairy": false, "phone": "269-271-7946", "email": "muskafarms@outlook.com", "rm": "2.0 – 2.5", "lat": 43.6003, "lng": -83.1765},
+  {"state": "Michigan", "rank": 5, "name": "Elmbrook Farms LTD", "contact": "William Theuerkauf", "city": "Menominee", "county": "Menominee County", "acres": 2152, "dairy": false, "phone": "906-290-6845", "email": "elmbrookfarms@gmail.com", "rm": "1.5 – 2.0", "lat": 45.1221, "lng": -87.6236},
+  {"state": "Michigan", "rank": 6, "name": "Sparks Cedarlee Farm, LLC", "contact": "Daniel Sparks", "city": "Cassopolis", "county": "Cass County", "acres": 1980, "dairy": true, "phone": "", "email": "danielbsparks@gmail.com", "rm": "2.5 – 3.0", "lat": 41.9125, "lng": -86.0082},
+  {"state": "Michigan", "rank": 7, "name": "K-3 Organic Farms LLC", "contact": "Mike Kent", "city": "Kinde", "county": "Huron County", "acres": 1901, "dairy": false, "phone": "989-550-7540", "email": "", "rm": "2.0 – 2.5", "lat": 43.9414, "lng": -82.9967},
+  {"state": "Michigan", "rank": 8, "name": "J.D. Layman Farms, Inc.", "contact": "Joel Layman", "city": "Berrien Center", "county": "Berrien County", "acres": 1890, "dairy": false, "phone": "269-208-5899", "email": "joel.laymanfarms@gmail.com", "rm": "2.5 – 3.0", "lat": 41.9492, "lng": -86.2521},
+  {"state": "Michigan", "rank": 9, "name": "DeKam Organics, Inc.", "contact": "Dave DeKam", "city": "Falmouth", "county": "Missaukee County", "acres": 1861, "dairy": true, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 44.2398, "lng": -85.0801},
+  {"state": "Michigan", "rank": 10, "name": "Reinbold Organic Farms LLC", "contact": "Steve Reinbold, Dan Reinbold", "city": "Caro", "county": "Tuscola County", "acres": 1808, "dairy": false, "phone": "989-673-5490", "email": "reinboldorgfarm@gmail.com", "rm": "2.0 – 2.5", "lat": 43.4893, "lng": -83.4177},
+  {"state": "Michigan", "rank": 11, "name": "Graham's Organics/Graham Farms", "contact": "Jim Graham", "city": "Rosebush", "county": "Isabella County", "acres": 1795, "dairy": false, "phone": "989-433-5900", "email": "", "rm": "2.0 – 2.5", "lat": 43.704, "lng": -84.7637},
+  {"state": "Michigan", "rank": 12, "name": "B & B Farms", "contact": "Lee Burk, Tim Bissell, Sara Bissell", "city": "St. Louis", "county": "Midland County", "acres": 1641, "dairy": false, "phone": "989-620-0595", "email": "burkl5@aol.com", "rm": "2.0 – 2.5", "lat": 43.4085, "lng": -84.6112},
+  {"state": "Michigan", "rank": 13, "name": "Becker Farms LLC", "contact": "Arden, Cari & Robert Becker", "city": "Unionville", "county": "Tuscola County", "acres": 1596, "dairy": false, "phone": "248-302-4637", "email": "beckerfarmsllc@gmail.com", "rm": "2.0 – 2.5", "lat": 43.6639, "lng": -83.4751},
+  {"state": "Michigan", "rank": 14, "name": "Chaffin Organic", "contact": "Ben Chaffin", "city": "Ithaca", "county": "Gratiot County", "acres": 1548, "dairy": false, "phone": "989-763-4307", "email": "chaffinb@gmail.com", "rm": "2.0 – 2.5", "lat": 43.2911, "lng": -84.5957},
+  {"state": "Michigan", "rank": 15, "name": "Sting Organic Farms LLC", "contact": "Barry, Chad Sting", "city": "Unionville", "county": "Tuscola County", "acres": 1539, "dairy": false, "phone": "989-325-1473", "email": "stingorganicfarms@gmail.com", "rm": "2.0 – 2.5", "lat": 43.6431, "lng": -83.4751},
+  {"state": "Michigan", "rank": 16, "name": "L.C. Farms LLC", "contact": "Larry Curtiss", "city": "Lake Odessa", "county": "Ionia County", "acres": 1461, "dairy": false, "phone": "616-901-6261", "email": "allnaturalfarm4000@gmail.com", "rm": "2.0 – 2.5", "lat": 42.7829, "lng": -85.1375},
+  {"state": "Michigan", "rank": 17, "name": "Sting Family Organics LLC", "contact": "Thomas, Grant,Brad, Matthew Sting", "city": "Sebewaing", "county": "Huron County", "acres": 1457, "dairy": false, "phone": "989-529-8961", "email": "stingfamilyorganicsllc@gmail.com", "rm": "2.0 – 2.5", "lat": 43.7317, "lng": -83.4509},
+  {"state": "Michigan", "rank": 18, "name": "Baese Family Farm LLC", "contact": "Pamela J, William & Renee Baese", "city": "Elsie", "county": "Clinton County", "acres": 1418, "dairy": true, "phone": "989-666-3637", "email": "willbaese@gmail.com", "rm": "2.0 – 2.5", "lat": 43.0893, "lng": -84.3885},
+  {"state": "Michigan", "rank": 19, "name": "Ked Miller Farms, LLC - Ked Miller", "contact": "Ked Miller", "city": "Bad Axe", "county": "Huron County", "acres": 1408, "dairy": false, "phone": "989-550-7263", "email": "", "rm": "2.0 – 2.5", "lat": 43.8049, "lng": -82.9983},
+  {"state": "Michigan", "rank": 20, "name": "Swoish Farms, LLC", "contact": "Christopher Swoish", "city": "North Branch", "county": "Lapeer County", "acres": 1322, "dairy": false, "phone": "810-656-3159", "email": "chris.swoish@gmail.com", "rm": "2.0 – 2.5", "lat": 43.2286, "lng": -83.192},
+  // PENNSYLVANIA
+  {"state": "Pennsylvania", "rank": 1, "name": "Charvin Organic Farms. Inc.", "contact": "Elvin, Andrew, Donovan Ranck", "city": "Mifflin", "county": "", "acres": 1489, "dairy": true, "phone": "717-363-1077", "email": "charvin@icloud.com ; donranck@gmail.com", "rm": "3.0 – 3.5", "lat": 40.5686, "lng": -77.4045},
+  {"state": "Pennsylvania", "rank": 2, "name": "Good Earth Grain, LLC", "contact": "Winfred G. Shank", "city": "Chambersburg", "county": "Franklin County", "acres": 1464, "dairy": false, "phone": "717-977-7671", "email": "", "rm": "3.5 – 4.0", "lat": 39.9314, "lng": -77.6396},
+  {"state": "Pennsylvania", "rank": 3, "name": "Josiah Kauffman DBA Kauffman Farm", "contact": "Josiah Kauffman", "city": "Ulster", "county": "", "acres": 715, "dairy": true, "phone": "", "email": "", "rm": "2.5 – 3.0", "lat": 41.8485, "lng": -76.507},
+  {"state": "Pennsylvania", "rank": 4, "name": "New Covenant Farm LLC", "contact": "Joshua Crissinger", "city": "Gratz", "county": "Dauphin County", "acres": 636, "dairy": false, "phone": "", "email": "", "rm": "3.0 – 3.5", "lat": 40.6073, "lng": -76.7157},
+  {"state": "Pennsylvania", "rank": 5, "name": "Up Over Acres L.L.C.", "contact": "Jared Mast", "city": "Mount Pleasant Mills", "county": "Snyder County", "acres": 582, "dairy": true, "phone": "570-539-8959", "email": "", "rm": "3.0 – 3.5", "lat": 40.7247, "lng": -77.0105},
+  {"state": "Pennsylvania", "rank": 6, "name": "Cozy Valley Farm", "contact": "Nathan Harkness", "city": "Gillett", "county": "Bradford County", "acres": 551, "dairy": true, "phone": "", "email": "", "rm": "2.5 – 3.0", "lat": 41.9486, "lng": -76.7838},
+  {"state": "Pennsylvania", "rank": 7, "name": "Spring Creek Farms, LLC", "contact": "Forrest C. Stricker", "city": "Wernersville", "county": "Berks County", "acres": 547, "dairy": true, "phone": "610-678-7629", "email": "", "rm": "3.5 – 4.0", "lat": 40.3304, "lng": -76.0827},
+  {"state": "Pennsylvania", "rank": 8, "name": "Vernon N. Burkholder dba Panorama Organics Dairy Feed Grain", "contact": "Vernon N. Burkholder", "city": "Oley", "county": "Berks County", "acres": 522, "dairy": true, "phone": "610-987-3898", "email": "", "rm": "3.5 – 4.0", "lat": 40.3898, "lng": -75.7872},
+  {"state": "Pennsylvania", "rank": 9, "name": "William J. Oyler & Mary Ann K. Oyler dba Oyler's Organic Farms & Market", "contact": "William Oyler", "city": "Biglerville", "county": "Adams County", "acres": 500, "dairy": false, "phone": "717-677-8411", "email": "", "rm": "3.5 – 4.0", "lat": 39.9295, "lng": -77.2468},
+  {"state": "Pennsylvania", "rank": 10, "name": "Jason Forrester", "contact": "Jason Forrester", "city": "Chambersburg", "county": "Franklin County", "acres": 479, "dairy": false, "phone": "717-729-5038", "email": "", "rm": "3.5 – 4.0", "lat": 39.9314, "lng": -77.6716},
+  {"state": "Pennsylvania", "rank": 11, "name": "Rooster Run Dairy", "contact": "Valerie St. Clair", "city": "Somerset", "county": "Somerset County", "acres": 466, "dairy": true, "phone": "814-443-4834", "email": "", "rm": "3.5 – 4.0", "lat": 40.005, "lng": -79.0779},
+  {"state": "Pennsylvania", "rank": 12, "name": "Laban & Lyle Sensenig", "contact": "Lyle Sensenig", "city": "Watsontown", "county": "Northumberland County", "acres": 445, "dairy": false, "phone": "509-952-9300", "email": "", "rm": "3.0 – 3.5", "lat": 41.0853, "lng": -76.8649},
+  {"state": "Pennsylvania", "rank": 13, "name": "Paul and Earl P. Zartman", "contact": "Paul D. Zartman", "city": "Millersburg", "county": "Dauphin County", "acres": 438, "dairy": false, "phone": "717-979-3430", "email": "", "rm": "3.0 – 3.5", "lat": 40.5432, "lng": -76.9529},
+  {"state": "Pennsylvania", "rank": 14, "name": "Kenton Wenger", "contact": "Kenton Wenger", "city": "Bernville", "county": "Berks County", "acres": 419, "dairy": false, "phone": "484-797-3614", "email": "", "rm": "3.5 – 4.0", "lat": 40.4338, "lng": -76.1112},
+  {"state": "Pennsylvania", "rank": 15, "name": "Provident Farms LLC", "contact": "David Johnson", "city": "Liberty", "county": "Lycoming County", "acres": 414, "dairy": false, "phone": "570-324-2285", "email": "provident@epix.net", "rm": "2.5 – 3.0", "lat": 41.5838, "lng": -77.1388},
+  {"state": "Pennsylvania", "rank": 16, "name": "Seven Stars Farm, Inc", "contact": "Cindy Dunphy", "city": "Phoenixville", "county": "Chester County", "acres": 412, "dairy": true, "phone": "610-935-1949", "email": "sevenstarsfarm@verizon.net", "rm": "3.5 – 4.0", "lat": 40.1352, "lng": -75.5227},
+  {"state": "Pennsylvania", "rank": 17, "name": "Willow Meadow Farm, LLC", "contact": "Michael L. Beidler", "city": "Mount Pleasant Mills", "county": "Snyder County", "acres": 412, "dairy": true, "phone": "570-541-9112", "email": "", "rm": "3.0 – 3.5", "lat": 40.7247, "lng": -77.0425},
+  {"state": "Pennsylvania", "rank": 18, "name": "Jaindl Farms, LLC", "contact": "Kent Harmison", "city": "Orefield", "county": "Lehigh County", "acres": 403, "dairy": false, "phone": "610-395-3333", "email": "", "rm": "3.0 – 3.5", "lat": 40.6252, "lng": -75.6151},
+  {"state": "Pennsylvania", "rank": 19, "name": "Lapp Brothers LLC", "contact": "Eugene Lapp", "city": "Kinzers", "county": "Lancaster County", "acres": 402, "dairy": false, "phone": "717-629-8556", "email": "", "rm": "3.5 – 4.0", "lat": 39.982, "lng": -76.0229},
+  {"state": "Pennsylvania", "rank": 20, "name": "Marshall Farms LLC", "contact": "Dave Marshall", "city": "Halifax", "county": "Dauphin County", "acres": 400, "dairy": false, "phone": "", "email": "", "rm": "3.5 – 4.0", "lat": 40.4629, "lng": -76.9325},
+  // NEW YORK
+  {"state": "New York", "rank": 1, "name": "Eden Ag Resources, LLC", "contact": "Kelsey Richmond", "city": "South Dayton", "county": "Cattaraugus County", "acres": 6682, "dairy": false, "phone": "716-783-4548", "email": "", "rm": "2.5 – 3.0", "lat": 42.3628, "lng": -79.051},
+  {"state": "New York", "rank": 2, "name": "Gayle Thorpe DBA Thorpes Organic Family Farm", "contact": "Gayle Thorpe", "city": "East Aurora", "county": "Erie County", "acres": 2817, "dairy": true, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 42.7668, "lng": -78.617},
+  {"state": "New York", "rank": 3, "name": "Luke S. Martin dba Maple Lane Farm", "contact": "Luke S. Martin", "city": "Philadelphia", "county": "Jefferson County", "acres": 2762, "dairy": false, "phone": "315-783-2509", "email": "lukem@ncsbarns.com", "rm": "2.0 – 2.5", "lat": 44.154, "lng": -75.7098},
+  {"state": "New York", "rank": 4, "name": "Stone House Grain LLC DBA Stone House Farm", "contact": "Jay Goldmark", "city": "Hudson", "county": "Columbia County", "acres": 2506, "dairy": false, "phone": "", "email": "", "rm": "2.5 – 3.0", "lat": 42.2519, "lng": -73.77},
+  {"state": "New York", "rank": 5, "name": "Kreher's Poultry Farms", "contact": "Brett Kreher", "city": "Clarence", "county": "Erie County", "acres": 2372, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 42.9757, "lng": -78.5953},
+  {"state": "New York", "rank": 6, "name": "Engelbert Farms Organic DBA Engelbert Farms Organic, LLC; Engelbert Farms, LLC", "contact": "Joe Engelbert (org)", "city": "Nichols", "county": "Tioga County", "acres": 2166, "dairy": true, "phone": "607-725-9787", "email": "", "rm": "2.5 – 3.0", "lat": 42.02, "lng": -76.3704},
+  {"state": "New York", "rank": 7, "name": "MURROCK FARMS LLC.", "contact": "Darryl Murrock", "city": "Watertown", "county": "Jefferson County", "acres": 1921, "dairy": false, "phone": "315-783-2172", "email": "dmurrock@verizon.net", "rm": "2.0 – 2.5", "lat": 43.9733, "lng": -75.91},
+  {"state": "New York", "rank": 8, "name": "Breathe Deep Farm OpCo LLC", "contact": "Chris Cashen", "city": "Hudson", "county": "Columbia County", "acres": 1464, "dairy": false, "phone": "518-929-5782", "email": "", "rm": "2.5 – 3.0", "lat": 42.2519, "lng": -73.802},
+  {"state": "New York", "rank": 9, "name": "Peter & Hanna Martens Farm, LLC", "contact": "Peter Martens", "city": "Penn Yan", "county": "Yates County", "acres": 1374, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 42.6607, "lng": -77.0531},
+  {"state": "New York", "rank": 10, "name": "Dharma Lea, LLC", "contact": "Phyllis Van Amburgh", "city": "Cobleskill", "county": "", "acres": 1361, "dairy": true, "phone": "518-248-9721", "email": "dharmalea@gmail.com", "rm": "2.0 – 2.5", "lat": 42.679, "lng": -74.4852},
+  {"state": "New York", "rank": 11, "name": "River Ridge Dairy, LLC", "contact": "Jeanne Wormuth", "city": "Memphis", "county": "Onondaga County", "acres": 1220, "dairy": true, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 43.1063, "lng": -76.4172},
+  {"state": "New York", "rank": 12, "name": "Model Organic Farm Foundation DBA McEnroe Organic Farm", "contact": "Erich McEnroe", "city": "Millerton", "county": "Dutchess County", "acres": 1204, "dairy": false, "phone": "", "email": "", "rm": "2.5 – 3.0", "lat": 41.9555, "lng": -73.5131},
+  {"state": "New York", "rank": 13, "name": "Melrose Farm", "contact": "Edward Tidd", "city": "Auburn", "county": "", "acres": 1054, "dairy": false, "phone": "315-224-1667", "email": "edwardtidd11@gmail.com", "rm": "2.0 – 2.5", "lat": 42.9338, "lng": -76.5672},
+  {"state": "New York", "rank": 14, "name": "DANIEL ZYNDA DBA DANIEL R. ZYNDA FARM", "contact": "Dan Zynda", "city": "Lawtons", "county": "Erie County", "acres": 972, "dairy": false, "phone": "716-983-3864", "email": "drzynda@aol.com", "rm": "2.0 – 2.5", "lat": 42.5382, "lng": -78.893},
+  {"state": "New York", "rank": 15, "name": "Derrick Wrisley DBA Adirondack Hay and Grains", "contact": "Derrick Wrisley", "city": "Essex", "county": "Essex County", "acres": 969, "dairy": false, "phone": "518-323-9868", "email": "", "rm": "2.0 – 2.5", "lat": 44.2851, "lng": -73.4014},
+  {"state": "New York", "rank": 16, "name": "Oechsner Farms, LLC", "contact": "Daniel Gladstone", "city": "Newfield", "county": "Tompkins County", "acres": 941, "dairy": false, "phone": "", "email": "", "rm": "2.5 – 3.0", "lat": 42.3575, "lng": -76.5938},
+  {"state": "New York", "rank": 17, "name": "Palladino & Carley Farms, LLC", "contact": "Dan Dimon", "city": "Jamesville", "county": "Onondaga County", "acres": 896, "dairy": false, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 42.9585, "lng": -76.0612},
+  {"state": "New York", "rank": 18, "name": "Jonathan Slayton DBA Slayton Crest Farm", "contact": "Jonathan Slayton", "city": "Bath", "county": "Steuben County", "acres": 884, "dairy": true, "phone": "", "email": "", "rm": "2.5 – 3.0", "lat": 42.3361, "lng": -77.3169},
+  {"state": "New York", "rank": 19, "name": "Grassland Dairy Inc.", "contact": "Brent Tillotson", "city": "Pavilion", "county": "Genesee County", "acres": 821, "dairy": true, "phone": "", "email": "", "rm": "2.0 – 2.5", "lat": 42.8823, "lng": -78.0219},
+  {"state": "New York", "rank": 20, "name": "HUBER FARMS LLC.", "contact": "Felix & Andrea Huber", "city": "Canton", "county": "St. Lawrence County", "acres": 816, "dairy": false, "phone": "315-854-6587", "email": "hfadram@yahoo.com", "rm": "1.5 – 2.0", "lat": 44.6, "lng": -75.1666}
 ];
 
-const stateColors = {
-  Iowa: "#2563eb",
-  Illinois: "#dc2626",
-  Indiana: "#059669",
-  Missouri: "#d97706"
-};
+// Confluence brand marks: green for crop farms, a deeper gold for dairies
+// (brand gold #F8D91D is too light to read on the basemap).
+const MARK = { crop: "#4B9C2D", dairy: "#E0B000", ring: "#0D1D48" };
 
-const map = L.map('map').setView([40.5, -89.5], 6);
+const map = L.map('map').setView([42, -89], 5);
 // OpenStreetMap's own tile servers block pages opened from a local file
 // (no Referer header), and CARTO now requires an API key, so use Esri's
-// keyless World Street Map basemap instead.
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-  attribution: 'Tiles &copy; Esri &mdash; Sources: Esri, HERE, Garmin, USGS, FAO, NOAA, OpenStreetMap contributors, and the GIS User Community',
-  maxZoom: 19
+// keyless light-gray canvas, which keeps the brand-colored markers prominent.
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, FAO, NOAA, USGS, &copy; OpenStreetMap contributors',
+  maxZoom: 16
+}).addTo(map);
+L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 16, pane: 'shadowPane'
 }).addTo(map);
 
 // Legend
 const legend = L.control({position: 'bottomright'});
 legend.onAdd = function() {
   const div = L.DomUtil.create('div', 'legend');
-  div.innerHTML = '<h4>States</h4>' +
-    Object.entries(stateColors).map(([s,c]) =>
-      `<div class="legend-item"><div class="legend-dot" style="background:${c}"></div>${s}</div>`
-    ).join('') +
-    '<div style="margin-top:8px;border-top:1px solid #e5e7eb;padding-top:8px">' +
-    '<div class="legend-item"><div class="legend-dot" style="background:#ec4899;width:10px;height:10px"></div>Dairy Operation</div></div>';
+  div.innerHTML = '<h4>Operation type</h4>' +
+    `<div class="legend-item"><div class="legend-dot" style="background:${MARK.crop}"></div>Crop farm</div>` +
+    `<div class="legend-item"><div class="legend-dot" style="background:${MARK.dairy}"></div>Dairy operation</div>` +
+    '<div class="legend-note">Marker size = certified acres</div>';
   return div;
 };
 legend.addTo(map);
@@ -212,13 +461,11 @@ let markers = [];
 let activeFilters = { state: 'all', dairy: false, acres2000: false };
 
 function createIcon(state, dairy, acres) {
-  const color = stateColors[state];
   const size = Math.max(10, Math.min(30, 8 + Math.sqrt(acres) * 0.15));
-  const border = dairy ? '#ec4899' : 'white';
-  const bw = dairy ? 3 : 2;
+  const color = dairy ? MARK.dairy : MARK.crop;
   return L.divIcon({
     className: '',
-    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:${bw}px solid ${border};box-shadow:0 1px 4px rgba(0,0,0,0.3);opacity:0.88"></div>`,
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:2px solid ${MARK.ring};box-shadow:0 0 0 1.5px rgba(255,255,255,0.9);opacity:0.92"></div>`,
     iconSize: [size, size],
     iconAnchor: [size/2, size/2]
   });
@@ -235,12 +482,13 @@ function renderMarkers(filtered) {
       <table>
         <tr><td>State</td><td>${f.state}</td></tr>
         <tr><td>City</td><td>${f.city}</td></tr>
-        <tr><td>County</td><td>${f.county}</td></tr>
+        ${f.county ? `<tr><td>County</td><td>${f.county}</td></tr>` : ''}
         <tr><td>Cert. Acres</td><td>${f.acres.toLocaleString()}</td></tr>
         <tr><td>RM Range</td><td><strong>${f.rm}</strong></td></tr>
         <tr><td>Contact</td><td>${f.contact}</td></tr>
         ${f.dairy ? '<tr><td>Dairy</td><td>Yes</td></tr>' : ''}
         ${f.phone ? `<tr><td>Phone</td><td>${f.phone}</td></tr>` : ''}
+        ${f.email ? `<tr><td>Email</td><td><a href="mailto:${f.email}">${f.email}</a></td></tr>` : ''}
       </table></div>`, {maxWidth: 280});
     m.farmData = f;
     markers.push(m);
@@ -257,10 +505,10 @@ function renderList(filtered) {
   list.innerHTML = states.map(st => {
     const sf = filtered.filter(f => f.state === st);
     return `<div class="state-group">
-      <div class="state-header" style="border-left:4px solid ${stateColors[st]}">${st}<span class="count">${sf.length}</span></div>
+      <div class="state-header">${st}<span class="count">${sf.length}</span></div>
       ${sf.map(f => `<div class="farm-card" data-idx="${farms.indexOf(f)}" onclick="selectFarm(${farms.indexOf(f)})">
         <div class="name">#${f.rank} ${f.name}</div>
-        <div class="detail">${f.city}, ${f.county}</div>
+        <div class="detail">${f.city}${f.county ? ', ' + f.county : ''}</div>
         <div class="badges">
           <span class="badge badge-acres">${f.acres.toLocaleString()} acres</span>
           <span class="badge badge-rm">RM ${f.rm}</span>
